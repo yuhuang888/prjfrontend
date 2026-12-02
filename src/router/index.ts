@@ -33,5 +33,10 @@ export default createRouter({
   // standalone（單一 HTML 預覽檔）用 hash 模式，直接開檔案也能切換頁面
   history: import.meta.env.MODE === 'standalone' ? createWebHashHistory() : createWebHistory(),
   routes,
-  scrollBehavior: (to) => (to.hash ? { el: to.hash, behavior: 'smooth' } : { top: 0 }),
+  scrollBehavior(to, from) {
+    if (to.path === from.path && to.hash === from.hash && to.query.modal !== from.query.modal) {
+      return false
+    }
+    return to.hash ? { el: to.hash, behavior: 'smooth' } : { top: 0 }
+  },
 })

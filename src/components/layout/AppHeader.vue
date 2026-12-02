@@ -1,16 +1,31 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { CalendarCheck, ChevronDown, Heart, HandCoins, Car, Receipt, NotebookPen, UserRound, LogIn, LogOut, Menu } from 'lucide-vue-next'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import { usePreview } from '@/composables/usePreview'
 import { me } from '@/mock'
 
 const route = useRoute()
+const router = useRouter()
+
+function openLogin() {
+  return router.push({ path: route.path, query: { ...route.query, modal: 'login' }, hash: route.hash })
+}
 const { isLoggedIn, state } = usePreview()
 
 // 版面預覽：?state=menu 顯示會員選單、?state=mobilemenu 顯示手機選單
-const showUserMenu = computed(() => state.value === 'menu')
+const showUserMenu = ref(false)
+const userMenuButton = ref<HTMLButtonElement | null>(null)
+watch(() => route.fullPath, () => {
+  showUserMenu.value = isLoggedIn.value && state.value === 'menu'
+}, { immediate: true })
+
+function closeUserMenuOnEscape() {
+  if (!showUserMenu.value) return
+  showUserMenu.value = false
+  userMenuButton.value?.focus()
+}
 const showMobileMenu = computed(() => state.value === 'mobilemenu')
 
 const isHome = computed(() => route.name === 'home')
@@ -36,7 +51,7 @@ const homeAnchors = [
 const memberLinks = [
   { label: '個人資料', to: '/member/profile', icon: UserRound },
   { label: '我的收藏', to: '/member/favorites', icon: Heart },
-  { label: '預約賞車', to: '/member/reservations', icon: CalendarCheck },
+  { label: '預約紀錄', to: '/member/reservations', icon: CalendarCheck },
   { label: '議價紀錄', to: '/member/offers', icon: HandCoins },
   { label: '賣車申請', to: '/member/trade-ins', icon: Car },
   { label: '我的訂單', to: '/member/orders', icon: Receipt },
@@ -84,27 +99,27 @@ const memberLinks = [
             <span>預約賞車</span>
           </button>
 
-          <button v-if="!isLoggedIn" type="button" class="hidden sm:inline-flex items-center gap-2 bg-brand-accent hover:bg-red-700 text-white text-sm font-semibold px-5 py-2 rounded-full transition-all shadow-sm">
+          <button v-if="!isLoggedIn" type="button" aria-haspopup="dialog" @click="openLogin" :class="{ 'hidden sm:inline-flex': showMobileMenu, 'inline-flex': !showMobileMenu }" class="items-center gap-2 bg-brand-accent hover:bg-red-700 text-white text-sm font-semibold px-3 sm:px-5 py-2 rounded-full transition-all shadow-sm">
             <LogIn class="w-4 h-4" />
             <span>立即登入</span>
           </button>
 
-          <div v-else class="hidden sm:block relative">
-            <button type="button" :aria-expanded="showUserMenu" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium transition-colors">
+          <div v-else class="relative" @keydown.esc="closeUserMenuOnEscape">
+            <button ref="userMenuButton" type="button" :aria-expanded="showUserMenu" @click="showUserMenu = !showUserMenu" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium transition-colors">
               <span class="w-7 h-7 rounded-full bg-brand-accent flex items-center justify-center text-xs font-bold">{{ me.name.slice(0, 1) }}</span>
-              <span>{{ me.name }}</span>
+              <span class="sr-only sm:not-sr-only">{{ me.name }}</span>
               <ChevronDown class="w-4 h-4 text-gray-400" />
             </button>
-            <div v-if="showUserMenu" class="absolute right-0 top-full mt-3 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 text-sm text-brand-black" role="menu">
+            <div v-if="showUserMenu" class="absolute right-0 top-full mt-3 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 text-sm text-brand-black">
               <div class="px-4 pt-2 pb-3 mb-1 border-b border-gray-100">
                 <p class="font-bold">{{ me.name }}</p>
                 <p class="text-xs text-gray-400">{{ me.email }}</p>
               </div>
-              <RouterLink v-for="link in memberLinks" :key="link.to" :to="link.to" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 hover:bg-brand-gray">
+              <RouterLink v-for="link in memberLinks" :key="link.to" :to="link.to" @click="showUserMenu = false" class="flex items-center gap-3 px-4 py-2.5 hover:bg-brand-gray">
                 <component :is="link.icon" class="w-4 h-4 text-gray-400" />{{ link.label }}
               </RouterLink>
               <div class="border-t border-gray-100 mt-1 pt-1">
-                <button type="button" role="menuitem" class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-brand-gray text-gray-600">
+                <button type="button" class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-brand-gray text-gray-600">
                   <LogOut class="w-4 h-4 text-gray-400" />登出
                 </button>
               </div>
@@ -138,7 +153,7 @@ const memberLinks = [
       </div>
       <div v-if="!isLoggedIn" class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" class="flex items-center justify-center gap-2 border border-white/30 text-white font-semibold py-3.5 rounded-xl"><CalendarCheck class="w-4 h-4" />預約賞車</button>
-        <button type="button" class="flex items-center justify-center gap-2 bg-brand-accent text-white font-semibold py-3.5 rounded-xl"><LogIn class="w-4 h-4" />立即登入</button>
+        <button type="button" aria-haspopup="dialog" @click="openLogin" class="flex items-center justify-center gap-2 bg-brand-accent text-white font-semibold py-3.5 rounded-xl"><LogIn class="w-4 h-4" />立即登入</button>
       </div>
       <div v-else class="pt-1">
         <p class="px-4 pb-2 text-xs tracking-widest text-gray-500">會員　{{ me.name }}</p>
