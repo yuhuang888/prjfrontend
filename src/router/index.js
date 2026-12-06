@@ -1,7 +1,7 @@
-import { createRouter, createWebHashHistory, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 
-const routes: RouteRecordRaw[] = [
+const routes = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/cars', name: 'cars', component: () => import('@/views/CarListView.vue') },
   { path: '/cars/:id', name: 'car-detail', component: () => import('@/views/CarDetailView.vue'), props: true },

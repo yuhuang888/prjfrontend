@@ -1,6 +1,6 @@
-<script setup lang="ts">
+<script setup>
 // 設計稿用的深色地圖示意圖；之後換成 Google 地圖嵌入（iframe）
-const props = withDefaults(defineProps<{ seed?: number }>(), { seed: 7 })
+const props = defineProps({ seed: { type: Number, default: 7 } })
 let r = props.seed
 const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280
 const lines = Array.from({ length: 14 }, (_, i) => {

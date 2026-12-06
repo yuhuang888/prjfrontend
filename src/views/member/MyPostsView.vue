@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { PenSquare, Pencil, Trash2, CarFront, NotebookPen } from 'lucide-vue-next'
 import SectionCard from '@/components/common/SectionCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { ChevronDown, ImagePlus, X } from 'lucide-vue-next'
 import SectionCard from '@/components/common/SectionCard.vue'
 import { photo } from '@/mock'

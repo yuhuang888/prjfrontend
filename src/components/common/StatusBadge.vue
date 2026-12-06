@@ -1,8 +1,7 @@
-<script setup lang="ts">
-import type { CarStatus } from '@/types'
+<script setup>
 import { CAR_STATUS } from '@/constants'
 // 車輛狀態；status 不給時顯示「審核中」（預約、議價、賣車申請第一版都停在 Pending）
-defineProps<{ status?: CarStatus }>()
+defineProps({ status: String }) // 'Available' | 'PendingPayment' | 'Reserved' | 'Sold'
 </script>
 
 <template>

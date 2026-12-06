@@ -1,13 +1,12 @@
-<script setup lang="ts">
+<script setup>
 import { Timer, ShieldCheck, Mail, Calculator, ExternalLink } from 'lucide-vue-next'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ModalHeader from '@/components/common/ModalHeader.vue'
 import CarSummary from '@/components/car/CarSummary.vue'
-import type { Car } from '@/types'
 import { DEPOSIT_RATE } from '@/constants'
 import { depositOf, formatPrice } from '@/utils/format'
 // 線上付訂：建立訂單 → 暫鎖車輛 15 分鐘 → 跳轉綠界。訂金金額以後端回傳為準
-defineProps<{ open: boolean; car: Car }>()
+defineProps({ open: { type: Boolean, required: true }, car: { type: Object, required: true } })
 </script>
 
 <template>

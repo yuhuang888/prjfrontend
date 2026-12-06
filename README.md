@@ -1,4 +1,4 @@
-# 好車行前端（Vue 3 + Vite + TypeScript + Tailwind CSS）
+# 好車行前端（Vue 3 + Vite + JavaScript + Tailwind CSS）
 
 這一版**只有畫面（template）**，按鈕都還沒有互動，也還沒串接 API，資料來自 `src/mock/`。
 
@@ -11,7 +11,7 @@
 ```bash
 npm install
 npm run dev            # http://localhost:5173
-npm run build          # 型別檢查＋建置
+npm run build          # 建置
 npm run build:preview  # 重新產生單一 HTML 預覽檔
 ```
 
@@ -44,11 +44,11 @@ npm run build:preview  # 重新產生單一 HTML 預覽檔
 
 ```
 src/
-  types/            對應資料庫與後端 DTO 的型別（camelCase，不含 CostPrice）
+  types/            資料格式說明（JSDoc 註解，對應資料庫與後端 DTO，camelCase，不含 CostPrice）
   constants/        狀態、分類、燃料等標籤（與後端常數、CHECK 約束一致）
-  utils/format.ts   金額、里程、電話、UTC→台灣時間
+  utils/format.js   金額、里程、電話、UTC→台灣時間
   mock/             假資料（對應 data.sql），串接 API 後刪除
-  composables/usePreview.ts  讀網址參數切換狀態（接上互動後刪除）
+  composables/usePreview.js  讀網址參數切換狀態（接上互動後刪除）
   components/
     layout/         AppHeader、AppFooter、PreviewBar（只在預覽檔出現）
     common/         彈窗、確認框、分頁、空狀態、麵包屑、狀態標籤…

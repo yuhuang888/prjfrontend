@@ -1,9 +1,8 @@
-<script setup lang="ts">
+<script setup>
 // 網址的 modal 參數同時支援預覽連結和頁首登入入口。
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AuthModal from './AuthModal.vue'
-import type { AuthTab } from '@/composables/usePreview'
 import CompleteProfileModal from './CompleteProfileModal.vue'
 import BookingModal from './BookingModal.vue'
 import OfferModal from './OfferModal.vue'
@@ -21,7 +20,7 @@ const authTab = computed(() => {
   return current === 'login' || current === 'register' || current === 'forgot-password' ? current : null
 })
 
-function changeAuthTab(tab: AuthTab | null) {
+function changeAuthTab(tab) {
   const query = { ...route.query }
   if (tab) query.modal = tab
   else delete query.modal

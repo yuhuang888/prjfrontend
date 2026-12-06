@@ -1,5 +1,5 @@
-<script setup lang="ts">
-defineProps<{ kicker: string; title: string; description?: string }>()
+<script setup>
+defineProps({ kicker: { type: String, required: true }, title: { type: String, required: true }, description: String })
 </script>
 
 <template>

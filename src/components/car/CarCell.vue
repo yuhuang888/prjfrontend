@@ -1,8 +1,7 @@
-<script setup lang="ts">
-import type { Car } from '@/types'
+<script setup>
 import { branchById } from '@/mock'
 import { primaryImage } from '@/utils/format'
-defineProps<{ car: Car; sub?: string }>()
+defineProps({ car: { type: Object, required: true }, sub: String })
 </script>
 
 <template>

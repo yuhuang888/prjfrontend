@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { CalendarCheck, ChevronDown, Heart, HandCoins, Car, Receipt, NotebookPen, UserRound, LogIn, LogOut, Menu } from 'lucide-vue-next'
@@ -16,7 +16,7 @@ const { isLoggedIn, state } = usePreview()
 
 // 版面預覽：?state=menu 顯示會員選單、?state=mobilemenu 顯示手機選單
 const showUserMenu = ref(false)
-const userMenuButton = ref<HTMLButtonElement | null>(null)
+const userMenuButton = ref(null)
 watch(() => route.fullPath, () => {
   showUserMenu.value = isLoggedIn.value && state.value === 'menu'
 }, { immediate: true })

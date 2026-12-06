@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { ChevronDown, CircleHelp, NotebookPen, MessagesSquare, Wrench, AlertCircle } from 'lucide-vue-next'
@@ -9,10 +9,9 @@ import { cars, getPostDetail } from '@/mock'
 import { CATEGORY_LABEL, TITLE_MAX_LENGTH } from '@/constants'
 import { carTitle, formatDateTime } from '@/utils/format'
 import { usePreview } from '@/composables/usePreview'
-import type { PostCategory } from '@/types'
 
 // 發文 /forum/new（從車輛頁進來會帶 ?carId=）、編輯 /forum/:id/edit 共用這一頁
-const props = defineProps<{ id?: string }>()
+const props = defineProps({ id: String })
 const route = useRoute()
 const { state } = usePreview()
 const isEdit = computed(() => !!props.id)
@@ -26,7 +25,7 @@ const form = computed(() => ({
   content: post.value?.content ?? '',
 }))
 const showErrors = computed(() => state.value === 'error') // 版面預覽：?state=error
-const icons: Record<PostCategory, unknown> = { Question: CircleHelp, Review: NotebookPen, Discussion: MessagesSquare, Maintenance: Wrench }
+const icons = { Question: CircleHelp, Review: NotebookPen, Discussion: MessagesSquare, Maintenance: Wrench }
 const crumbs = computed(() => [
   { label: '首頁', to: '/' }, { label: '車主論壇', to: '/forum' },
   ...(post.value ? [{ label: post.value.title.length > 18 ? post.value.title.slice(0, 18) + '…' : post.value.title, to: `/forum/${post.value.id}` }] : []),

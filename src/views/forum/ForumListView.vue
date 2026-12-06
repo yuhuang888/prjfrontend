@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { Search, ChevronDown, X, PenSquare, MessageSquareDashed, RotateCcw } from 'lucide-vue-next'
@@ -24,7 +24,7 @@ const list = computed(() => {
   return posts
 })
 const chips = computed(() => {
-  if (carIdFilter.value) return [`車輛：${carTitle(cars.find((c) => c.id === carIdFilter.value)!)}`]
+  if (carIdFilter.value) return [`車輛：${carTitle(cars.find((c) => c.id === carIdFilter.value))}`]
   if (state.value === 'filter' || state.value === 'empty') return ['關鍵字：實測', '分類：心得']
   return []
 })

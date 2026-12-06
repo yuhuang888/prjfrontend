@@ -1,15 +1,14 @@
-<script setup lang="ts">
+<script setup>
 import { ChevronDown } from 'lucide-vue-next'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ModalHeader from '@/components/common/ModalHeader.vue'
 import CarSummary from '@/components/car/CarSummary.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
-import type { Car } from '@/types'
 import { cars, branchById, me } from '@/mock'
 import { carTitle, formatPhone } from '@/utils/format'
 
 // 預約賞車：Reservations（CarId、ReservationDate）。從車輛頁開啟會帶入 car；從導覽列開啟則先選車
-defineProps<{ open: boolean; car: Car | null; showErrors?: boolean }>()
+defineProps({ open: { type: Boolean, required: true }, car: { type: [Object, null], required: true }, showErrors: Boolean })
 const availableCars = cars.filter((c) => c.status === 'Available')
 </script>
 

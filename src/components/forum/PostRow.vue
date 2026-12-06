@@ -1,8 +1,7 @@
-<script setup lang="ts">
-import type { PostListItem } from '@/types'
+<script setup>
 import CategoryPill from './CategoryPill.vue'
 import { formatDate } from '@/utils/format'
-defineProps<{ post: PostListItem }>()
+defineProps({ post: { type: Object, required: true } })
 </script>
 
 <template>

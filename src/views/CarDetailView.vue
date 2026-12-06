@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { computed } from 'vue'
 import { Maximize2, ChevronLeft, ChevronRight, Clock, Calendar, Gauge, Zap, MapPin, CalendarCheck, CalendarClock, CreditCard, HandCoins, Heart, Info, Building2, Phone, PhoneCall, Navigation, PenSquare, MessageSquare, ArrowRight } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -10,7 +10,7 @@ import { CAR_STATUS, DEPOSIT_RATE, FUEL_LABEL, TRANSMISSION_LABEL } from '@/cons
 import { carNo, carTitle, depositOf, formatDate, formatDateTime, formatDisplacement, formatPhone, formatPrice, formatPriceWan } from '@/utils/format'
 import { usePreview } from '@/composables/usePreview'
 
-const props = defineProps<{ id: string }>()
+const props = defineProps({ id: { type: String, required: true } })
 const { isLoggedIn } = usePreview()
 
 // 之後改成呼叫 GET /api/cars/{id}

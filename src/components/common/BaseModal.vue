@@ -1,6 +1,6 @@
-<script setup lang="ts">
+<script setup>
 import { X } from 'lucide-vue-next'
-withDefaults(defineProps<{ open: boolean; width?: string }>(), { width: 'max-w-xl' })
+defineProps({ open: { type: Boolean, required: true }, width: { type: String, default: 'max-w-xl' } })
 </script>
 
 <template>

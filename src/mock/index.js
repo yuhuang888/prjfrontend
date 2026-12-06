@@ -1,8 +1,4 @@
-// 暫時的假資料：對應 database/data.sql（不含 CostPrice）。串接 API 後刪除這個資料夾。
-// 車輛照片先用網路示意圖；正式資料是 CarImages 的 /images/seed/car-{Id}-{序號}.png
-import type { Branch, Car, CarStatus, FuelType, Favorite, Member, Offer, Order, PostDetail, PostListItem, Reservation, TradeIn, Transmission, CommentItem } from '@/types'
-
-export const branches: Branch[] = [
+export const branches = [
   { id: 1, name: '台北內湖店', address: '台北市內湖區瑞光路 168 號', phone: '0227971688' },
   { id: 2, name: '台中西屯店', address: '台中市西屯區台灣大道三段 520 號', phone: '0423585200' },
   { id: 3, name: '高雄左營店', address: '高雄市左營區博愛二路 366 號', phone: '075563660' },
@@ -14,10 +10,8 @@ const PHOTOS = [
   'photo-1580274455191-1c62238fa333', 'photo-1603584173870-7f23fdae1b7a', 'photo-1542362567-b07e54358753', 'photo-1549317661-bd32c8ce0db2',
   'photo-1553440569-bcc63803a83d', 'photo-1617531653332-bd46c24f2068', 'photo-1607853554439-0069ec0f29b6',
 ]
-export const photo = (i: number, w = 1200) => `https://images.unsplash.com/${PHOTOS[i % PHOTOS.length]}?auto=format&fit=crop&w=${w}&q=80`
-
-type Row = [number, number, string, string, string, number, number, number, FuelType, Transmission, number, number, CarStatus, string, number, string]
-const rows: Row[] = [
+export const photo = (i, w = 1200) => `https://images.unsplash.com/${PHOTOS[i % PHOTOS.length]}?auto=format&fit=crop&w=${w}&q=80`
+const rows = [
   [1, 1, 'Toyota', '白色', 'Corolla Altis 1.8', 2019, 62000, 1798, 'Gasoline', 'Automatic', 5, 465000, 'Available', '一手車，原廠定期保養紀錄完整。內裝乾淨無異味，輪胎於去年更換。適合通勤與家庭使用。', 3, '2026-11-02'],
   [2, 2, 'Toyota', '銀色', 'RAV4 2.5 Hybrid', 2021, 38000, 2487, 'Hybrid', 'Automatic', 5, 958000, 'Available', '油電版本，市區油耗表現優異。配備 TSS 主動安全系統、電動尾門，原廠保固尚有剩餘。', 3, '2026-11-05'],
   [3, 3, 'Toyota', '珍珠白', 'Sienta 1.5 Hybrid', 2023, 18000, 1496, 'Hybrid', 'Automatic', 7, 728000, 'Available', '七人座油電小休旅，雙側電動滑門方便接送小孩。里程低、車況近新。', 2, '2026-11-08'],
@@ -35,45 +29,45 @@ const rows: Row[] = [
   [15, 3, 'Suzuki', '綠色', 'Jimny 1.5', 2020, 33000, 1462, 'Gasoline', 'Manual', 4, 868000, 'Available', '硬派越野小車，五速手排、分時四驅。無涉水紀錄，原廠配件齊全。', 2, '2026-11-26'],
 ]
 
-export const cars: Car[] = rows.map((r) => ({
+export const cars = rows.map((r) => ({
   id: r[0], branchId: r[1], brand: r[2], color: r[3], model: r[4], productionYear: r[5], mileage: r[6], displacement: r[7],
   fuelType: r[8], transmission: r[9], seats: r[10], sellingPrice: r[11], status: r[12], description: r[13],
   images: Array.from({ length: r[14] }, (_, i) => ({ imageUrl: photo(r[0] * 3 + i), isPrimary: i === 0 })),
   createdAt: `${r[15]}T02:00:00Z`,
 }))
 
-export const carById = (id: number) => cars.find((c) => c.id === id)!
-export const branchById = (id: number) => branches.find((b) => b.id === id)!
+export const carById = (id) => cars.find((c) => c.id === id)
+export const branchById = (id) => branches.find((b) => b.id === id)
 
 // ---- 會員 ----
-export const me: Member = {
+export const me = {
   id: 900, email: 'jianmin@example.com', name: '王建民', phone: '0912345678', identityNumberMasked: 'A12****789',
   address: '台北市內湖區瑞光路 100 號 5 樓', authProvider: 'Local', createdAt: '2026-10-02T01:00:00Z',
 }
-export const favorites: Favorite[] = [
+export const favorites = [
   { carId: 11, createdAt: '2026-11-24T13:10:00Z' },
   { carId: 8, createdAt: '2026-11-20T00:30:00Z' },
   { carId: 1, createdAt: '2026-11-12T11:45:00Z' },
 ]
-export const reservations: Reservation[] = [
+export const reservations = [
   { id: 3, carId: 5, reservationDate: '2026-12-02T06:00:00Z', status: 'Pending', createdAt: '2026-11-26T02:12:00Z' },
   { id: 1, carId: 13, reservationDate: '2026-11-30T02:30:00Z', status: 'Pending', createdAt: '2026-11-22T10:40:00Z' },
 ]
-export const offers: Offer[] = [{ id: 2, carId: 9, offerPrice: 1480000, status: 'Pending', createdAt: '2026-11-25T12:30:00Z' }]
-export const tradeIns: TradeIn[] = [
+export const offers = [{ id: 2, carId: 9, offerPrice: 1480000, status: 'Pending', createdAt: '2026-11-25T12:30:00Z' }]
+export const tradeIns = [
   { id: 1, brand: 'Toyota', model: 'Yaris 1.5', productionYear: 2016, mileage: 88000, expectedPrice: 280000, status: 'Pending', imageUrls: [photo(5, 300), photo(6, 300), photo(7, 300)], createdAt: '2026-11-20T01:00:00Z' },
 ]
-export const orders: Order[] = [
+export const orders = [
   { orderNo: 'HC2026112800012', carId: 14, depositAmount: 67500, paymentStatus: 'Pending', paymentMethod: null, createdAt: '2026-11-28T02:00:00Z', expiresAt: '2026-11-28T02:15:00Z', paidAt: null },
   { orderNo: 'HC2026111500007', carId: 8, depositAmount: 72500, paymentStatus: 'Paid', paymentMethod: '信用卡', createdAt: '2026-11-15T07:10:00Z', expiresAt: '2026-11-15T07:25:00Z', paidAt: '2026-11-15T07:16:00Z' },
   { orderNo: 'HC2026110300003', carId: 12, depositAmount: 16400, paymentStatus: 'Expired', paymentMethod: null, createdAt: '2026-11-03T03:02:00Z', expiresAt: '2026-11-03T03:17:00Z', paidAt: null },
 ]
 
 // ---- 論壇 ----
-const c = (id: number, parentId: number | null, authorId: number, authorName: string, createdAt: string, content: string, replies: CommentItem[] = []): CommentItem =>
+const c = (id, parentId, authorId, authorName, createdAt, content, replies = []) =>
   ({ id, parentId, authorId, authorName, createdAt, content, replies })
 
-export const postDetail: PostDetail = {
+export const postDetail = {
   id: 128, title: '2019 Altis 跑到 6 萬公里，大保養花了多少？', category: 'Maintenance', authorId: 1001, authorName: '林志豪',
   carId: 1, carName: 'Toyota Corolla Altis 1.8', createdAt: '2026-11-26T01:42:00Z',
   content: `<p>上個月剛好跑到 6 萬公里，回原廠做大保養。之前在論壇問過大家行情，這次把單據整理出來，給同車款的車主參考。</p>
@@ -96,7 +90,7 @@ export const postDetail: PostDetail = {
   ],
 }
 
-export const posts: PostListItem[] = [
+export const posts = [
   { id: 128, title: postDetail.title, category: 'Maintenance', createdAt: postDetail.createdAt, authorName: '林志豪', carId: 1, carName: 'Toyota Corolla Altis 1.8', commentCount: 7 },
   { id: 127, title: '看中台中店那台 CR-V，有人去現場看過嗎？', category: 'Question', createdAt: '2026-11-25T23:10:00Z', authorName: '陳怡君', carId: 5, carName: 'Honda CR-V 1.5 VTi-S', commentCount: 4 },
   { id: 126, title: '從油車換到 Model 3 半年，電費跟保養的真實紀錄', category: 'Review', createdAt: '2026-11-25T13:30:00Z', authorName: '王建民', carId: 11, carName: 'Tesla Model 3 Long Range', commentCount: 3 },
@@ -106,13 +100,13 @@ export const posts: PostListItem[] = [
   { id: 122, title: '入冬前自己檢查雨刷和胎紋的小撇步', category: 'Maintenance', createdAt: '2026-11-20T00:30:00Z', authorName: '吳宗翰', carId: null, carName: null, commentCount: 0 },
   { id: 121, title: 'RAV4 油電和 CX-5 柴油，長途通勤怎麼選？', category: 'Discussion', createdAt: '2026-11-18T14:15:00Z', authorName: '周品妤', carId: 2, carName: 'Toyota RAV4 2.5 Hybrid', commentCount: 1 },
 ]
-export const myPosts: PostListItem[] = [
+export const myPosts = [
   posts[2],
   { id: 1001, title: 'Model 3 長途旅行：台北到墾丁的充電規劃', category: 'Review', createdAt: '2026-11-10T11:20:00Z', authorName: '王建民', carId: 11, carName: 'Tesla Model 3 Long Range', commentCount: 0 },
 ]
 
 // 文章詳情：128 有完整內容與留言；其他文章用簡單內容示意；找不到回 null（對應 API 404）
-export function getPostDetail(id: number): PostDetail | null {
+export function getPostDetail(id) {
   if (id === postDetail.id) return postDetail
   const p = [...posts, ...myPosts].find((x) => x.id === id)
   if (!p) return null

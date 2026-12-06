@@ -1,7 +1,7 @@
-<script setup lang="ts">
+<script setup>
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 // 頁碼計算（含 … 省略）之後寫互動時再做，先固定顯示
-defineProps<{ page: number; totalPages: number }>()
+defineProps({ page: { type: Number, required: true }, totalPages: { type: Number, required: true } })
 </script>
 
 <template>

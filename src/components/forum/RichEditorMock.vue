@@ -1,14 +1,14 @@
-<script setup lang="ts">
+<script setup>
 // 設計稿用：外觀模擬 CKEditor 5，之後換成 @ckeditor/ckeditor5-vue（圖片上傳接 /api/posts/images）
 import { Heading, Bold, Italic, Link, List, ListOrdered, Quote, Table, Image, Undo2, Redo2 } from 'lucide-vue-next'
 import { CONTENT_MAX_LENGTH } from '@/constants'
-withDefaults(defineProps<{ content?: string; invalid?: boolean }>(), { content: '', invalid: false })
+defineProps({ content: { type: String, default: '' }, invalid: { type: Boolean, default: false } })
 const groups = [
   [[Heading, '標題'], [Bold, '粗體'], [Italic, '斜體'], [Link, '連結']],
   [[List, '項目清單'], [ListOrdered, '編號清單'], [Quote, '引用']],
   [[Table, '表格'], [Image, '插入照片']],
   [[Undo2, '復原'], [Redo2, '重做']],
-] as const
+]
 </script>
 
 <template>

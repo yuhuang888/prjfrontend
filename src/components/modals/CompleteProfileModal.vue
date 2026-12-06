@@ -1,8 +1,8 @@
-<script setup lang="ts">
+<script setup>
 import BaseModal from '@/components/common/BaseModal.vue'
 import ModalHeader from '@/components/common/ModalHeader.vue'
 // Google 第一次登入：IsProfileCompleted = false，補填後才能使用會員功能
-defineProps<{ open: boolean }>()
+defineProps({ open: { type: Boolean, required: true } })
 </script>
 
 <template>

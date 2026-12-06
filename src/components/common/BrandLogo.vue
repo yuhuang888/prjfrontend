@@ -1,5 +1,5 @@
-<script setup lang="ts">
-withDefaults(defineProps<{ dark?: boolean; small?: boolean; subtitle?: boolean }>(), { dark: false, small: false, subtitle: false })
+<script setup>
+defineProps({ dark: { type: Boolean, default: false }, small: { type: Boolean, default: false }, subtitle: { type: Boolean, default: false } })
 </script>
 
 <template>

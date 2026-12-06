@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { computed } from 'vue'
 import { ChevronRight, ChevronDown, Filter, SlidersHorizontal, X, Car as CarIcon, RotateCcw } from 'lucide-vue-next'
 import CarCard from '@/components/car/CarCard.vue'
@@ -16,8 +16,8 @@ const brands = [...new Set(available.map((c) => c.brand))].sort()
 const filtered = computed(() => state.value === 'filter')
 const list = computed(() => (state.value === 'empty' ? [] : filtered.value ? available.filter((c) => c.fuelType === 'Hybrid') : available))
 const tags = computed(() => (filtered.value || state.value === 'empty' ? ['燃料：油電', '價格：50–100 萬'] : []))
-const isFav = (id: number) => isLoggedIn.value && favorites.some((f) => f.carId === id)
-const chip = (on: boolean) => (on ? 'bg-brand-black text-white' : 'bg-brand-gray text-gray-700 hover:bg-gray-200')
+const isFav = (id) => isLoggedIn.value && favorites.some((f) => f.carId === id)
+const chip = (on) => (on ? 'bg-brand-black text-white' : 'bg-brand-gray text-gray-700 hover:bg-gray-200')
 </script>
 
 <template>

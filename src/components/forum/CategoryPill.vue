@@ -1,8 +1,7 @@
-<script setup lang="ts">
+<script setup>
 import { CircleHelp, NotebookPen, MessagesSquare, Wrench } from 'lucide-vue-next'
-import type { PostCategory } from '@/types'
 import { CATEGORY_LABEL } from '@/constants'
-defineProps<{ category: PostCategory }>()
+defineProps({ category: { type: String, required: true } }) // 'Question' | 'Review' | 'Discussion' | 'Maintenance'
 const icons = { Question: CircleHelp, Review: NotebookPen, Discussion: MessagesSquare, Maintenance: Wrench }
 </script>
 

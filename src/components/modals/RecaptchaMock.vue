@@ -1,6 +1,6 @@
-<script setup lang="ts">
+<script setup>
 // reCAPTCHA v2 的位置示意；之後換成真正的 reCAPTCHA 元件
-defineProps<{ error?: string }>()
+defineProps({ error: String })
 </script>
 
 <template>

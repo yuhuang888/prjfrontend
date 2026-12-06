@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { MapPin, Phone, PhoneCall, Navigation } from 'lucide-vue-next'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import MapPlaceholder from '@/components/common/MapPlaceholder.vue'

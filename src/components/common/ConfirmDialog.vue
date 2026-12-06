@@ -1,6 +1,6 @@
-<script setup lang="ts">
+<script setup>
 import { AlertTriangle } from 'lucide-vue-next'
-defineProps<{ open: boolean; title: string; confirmText: string }>()
+defineProps({ open: { type: Boolean, required: true }, title: { type: String, required: true }, confirmText: { type: String, required: true } })
 </script>
 
 <template>

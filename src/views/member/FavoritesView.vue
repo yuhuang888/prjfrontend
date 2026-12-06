@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { Heart, ArrowRight } from 'lucide-vue-next'
 import SectionCard from '@/components/common/SectionCard.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'

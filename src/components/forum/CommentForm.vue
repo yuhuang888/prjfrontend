@@ -1,6 +1,10 @@
-<script setup lang="ts">
+<script setup>
 import { COMMENT_MAX_LENGTH } from '@/constants'
-withDefaults(defineProps<{ mode?: 'new' | 'reply' | 'edit'; replyTo?: string; initialContent?: string }>(), { mode: 'new', replyTo: undefined, initialContent: '' })
+defineProps({
+  mode: { type: String, default: 'new' }, // 'new' | 'reply' | 'edit'
+  replyTo: { type: String, default: undefined },
+  initialContent: { type: String, default: '' },
+})
 </script>
 
 <template>

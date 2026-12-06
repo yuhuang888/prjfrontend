@@ -1,6 +1,9 @@
-<script setup lang="ts">
+<script setup>
 import { ChevronRight, ArrowLeft } from 'lucide-vue-next'
-defineProps<{ items: { label: string; to?: string }[]; back?: { label: string; to: string } }>()
+defineProps({
+  items: { type: Array, required: true }, // [{ label, to? }]
+  back: Object, // { label, to }
+})
 </script>
 
 <template>

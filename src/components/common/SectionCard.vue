@@ -1,6 +1,6 @@
-<script setup lang="ts">
+<script setup>
 import SectionTitle from './SectionTitle.vue'
-defineProps<{ title: string; description?: string }>()
+defineProps({ title: { type: String, required: true }, description: String })
 </script>
 
 <template>

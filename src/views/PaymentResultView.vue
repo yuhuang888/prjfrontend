@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { computed } from 'vue'
 import { CircleCheck, CircleX, Loader } from 'lucide-vue-next'
 import { carById, me, orders } from '@/mock'

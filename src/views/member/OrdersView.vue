@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import SectionCard from '@/components/common/SectionCard.vue'
 import CarCell from '@/components/car/CarCell.vue'
 import { carById, orders } from '@/mock'

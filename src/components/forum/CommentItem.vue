@@ -1,19 +1,18 @@
-<script setup lang="ts">
+<script setup>
 import { computed } from 'vue'
 import { Reply } from 'lucide-vue-next'
-import type { CommentItem } from '@/types'
 import CommentForm from './CommentForm.vue'
 import { formatRelative } from '@/utils/format'
 
-const props = withDefaults(defineProps<{
-  comment: CommentItem
-  postAuthorId: number
-  currentUserId: number | null // 未登入為 null
-  isReply?: boolean
-  editingId?: number | null
-  replyingId?: number | null
-  dimNonAuthor?: boolean // 只看發文者
-}>(), { isReply: false, editingId: null, replyingId: null, dimNonAuthor: false })
+const props = defineProps({
+  comment: { type: Object, required: true },
+  postAuthorId: { type: Number, required: true },
+  currentUserId: { type: [Number, null], required: true }, // 未登入為 null
+  isReply: { type: Boolean, default: false },
+  editingId: { type: Number, default: null },
+  replyingId: { type: Number, default: null },
+  dimNonAuthor: { type: Boolean, default: false }, // 只看發文者
+})
 
 const isMine = computed(() => props.currentUserId === props.comment.authorId)
 const isOp = computed(() => props.comment.authorId === props.postAuthorId)

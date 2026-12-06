@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { UserRound, Heart, CalendarCheck, HandCoins, Car, Receipt, NotebookPen, LogOut } from 'lucide-vue-next'
@@ -7,7 +7,7 @@ import { favorites, me, myPosts, offers, orders, reservations, tradeIns } from '
 import { formatDate } from '@/utils/format'
 
 const route = useRoute()
-const title = computed(() => (route.meta.title as string) ?? '會員中心')
+const title = computed(() => route.meta.title ?? '會員中心')
 const tabs = [
   { to: '/member/profile', label: '個人資料', icon: UserRound },
   { to: '/member/favorites', label: '我的收藏', icon: Heart, count: favorites.length },
@@ -17,7 +17,7 @@ const tabs = [
   { to: '/member/orders', label: '我的訂單', icon: Receipt, count: orders.length },
   { to: '/member/posts', label: '我的文章', icon: NotebookPen, count: myPosts.length },
 ]
-const isActive = (to: string) => route.path.startsWith(to)
+const isActive = (to) => route.path.startsWith(to)
 </script>
 
 <template>

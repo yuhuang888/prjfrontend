@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { computed } from 'vue'
 import { Pencil, Trash2, Lock, ChevronRight } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -11,7 +11,7 @@ import { CATEGORY_LABEL } from '@/constants'
 import { formatDateTime, formatPrice, primaryImage } from '@/utils/format'
 import { usePreview } from '@/composables/usePreview'
 
-const props = defineProps<{ id: string }>()
+const props = defineProps({ id: { type: String, required: true } })
 const { isLoggedIn, state } = usePreview()
 
 // 之後改成呼叫 GET /api/posts/{id}；404 時顯示「找不到文章」
@@ -21,7 +21,7 @@ const currentUserId = computed(() => (isLoggedIn.value ? me.id : null)) // 之�
 const isAuthor = computed(() => post.value?.authorId === currentUserId.value)
 const commentCount = computed(() => post.value?.comments.reduce((n, c) => n + 1 + c.replies.length, 0) ?? 0)
 const sameCar = computed(() => posts.filter((p) => p.carId === post.value?.carId && p.id !== post.value?.id).slice(0, 3))
-const avatarBg = (id: number) => ['bg-slate-700', 'bg-rose-800', 'bg-emerald-800', 'bg-indigo-800', 'bg-amber-800'][id % 5]
+const avatarBg = (id) => ['bg-slate-700', 'bg-rose-800', 'bg-emerald-800', 'bg-indigo-800', 'bg-amber-800'][id % 5]
 
 // ---- 版面預覽：?state=reply／edit／delete／deletepost／oponly ----
 const replyingId = computed(() => (state.value === 'reply' ? 12804 : null))

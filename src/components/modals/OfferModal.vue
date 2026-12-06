@@ -1,11 +1,10 @@
-<script setup lang="ts">
+<script setup>
 import BaseModal from '@/components/common/BaseModal.vue'
 import ModalHeader from '@/components/common/ModalHeader.vue'
 import CarSummary from '@/components/car/CarSummary.vue'
-import type { Car } from '@/types'
 import { formatPrice } from '@/utils/format'
 // 線上議價：Offers（OfferPrice 必須大於 0 且低於售價；同一台車只能有一筆審核中）
-defineProps<{ open: boolean; car: Car; showErrors?: boolean }>()
+defineProps({ open: { type: Boolean, required: true }, car: { type: Object, required: true }, showErrors: Boolean })
 </script>
 
 <template>

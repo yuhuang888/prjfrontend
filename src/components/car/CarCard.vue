@@ -1,12 +1,11 @@
-<script setup lang="ts">
+<script setup>
 import { computed } from 'vue'
 import { Heart, MapPin, ChevronRight } from 'lucide-vue-next'
-import type { Car } from '@/types'
 import { FUEL_LABEL, TRANSMISSION_LABEL } from '@/constants'
 import { branchById } from '@/mock'
 import { formatDisplacement, formatMileageWan, formatPrice, primaryImage, carTitle } from '@/utils/format'
 
-const props = defineProps<{ car: Car; favorited?: boolean }>()
+const props = defineProps({ car: { type: Object, required: true }, favorited: Boolean })
 const branch = computed(() => branchById(props.car.branchId))
 const specs = computed(() => [
   props.car.displacement ? formatDisplacement(props.car.displacement) : '電動',

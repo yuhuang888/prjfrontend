@@ -1,15 +1,14 @@
-<script setup lang="ts">
+<script setup>
 import { computed, ref, watch } from 'vue'
 import { X } from 'lucide-vue-next'
-import type { AuthTab } from '@/composables/usePreview'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
 import GoogleIcon from './GoogleIcon.vue'
 
-const props = defineProps<{ tab: AuthTab | null; showErrors?: boolean }>()
-const emit = defineEmits<{ changeTab: [tab: AuthTab | null] }>()
-const dialog = ref<HTMLDialogElement | null>(null)
-const firstField = ref<HTMLInputElement | null>(null)
+const props = defineProps({ tab: { type: [String, null], required: true }, showErrors: Boolean }) // tab: 'login' | 'register' | 'forgot-password' | null
+const emit = defineEmits(['changeTab'])
+const dialog = ref(null)
+const firstField = ref(null)
 const email = ref('')
 const status = ref('')
 
