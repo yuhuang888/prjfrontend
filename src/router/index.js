@@ -25,6 +25,7 @@ const routes = [
       { path: 'posts', name: 'member-posts', component: () => import('@/views/member/MyPostsView.vue'), meta: { title: '我的文章' } },
     ],
   },
+  { path: '/reset-password', name: 'reset-password', component: () => import('@/views/member/ResetPassword.vue') },
   { path: '/payment/result', name: 'payment-result', component: () => import('@/views/PaymentResultView.vue') },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
 ]
