@@ -11,6 +11,7 @@ const dialog = ref(null)
 const firstField = ref(null)
 const email = ref('')
 const status = ref('')
+const submitting = ref(false)
 
 const title = computed(() => {
   if (props.tab === 'register') return '建立會員帳號'
@@ -31,15 +32,51 @@ watch([() => props.tab, dialog], ([tab, element]) => {
 }, { flush: 'post' })
 
 // 目前使用前端預覽資料，等會員服務接入後再提交表單。
-function submit() {
-  if (props.tab === 'forgot-password') {
-    status.value = '密碼重設服務尚未串接，驗證信尚未寄出。'
-  } else if (props.tab === 'register') {
-    status.value = '會員註冊服務尚未串接，帳號尚未建立。'
-  } else {
-    status.value = '會員登入服務尚未串接。'
+
+  
+async function submit(event) {
+    if (submitting.value) 
+    return
+    if (props.tab === 'forgot-password') {
+      status.value = '密碼重設服務尚未串接，驗證信尚未寄出。'
+      return
+  }
+
+  const isLogin = props.tab === 'login'
+  const url = isLogin ? '/api/Users/login' : '/api/Users'
+  const data = Object.fromEntries(new FormData(event.currentTarget))
+
+  status.value = '送出中…'
+  submitting.value = true
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+
+    // 後端回傳 404、400 等狀態時，fetch 仍會正常回傳 response。
+    if (!response.ok) {
+      status.value = isLogin && response.status === 404
+        ? '帳號或密碼錯誤'
+        : `送出失敗（HTTP ${response.status}）`
+      return
+    }
+
+    if (isLogin) {
+      const member = await response.json()
+      status.value = `${member.name}，登入成功！`
+      } else {
+        status.value = await response.text() // 會員註冊成功
+      }
+    } catch {
+      status.value = '請求失敗，請確認後端已啟動，並檢查 Network 面板。'
+    }finally {
+    submitting.value = false
   }
 }
+
 
 function startGoogleLogin() {
   status.value = 'Google 登入服務尚未串接。'
@@ -76,7 +113,7 @@ function startGoogleLogin() {
         <AlertBox v-if="showErrors">Email 或密碼錯誤</AlertBox>
         <div>
           <label for="login-email" class="form-label">會員帳號（Email）</label>
-          <input id="login-email" ref="firstField" v-model.trim="email" type="email" name="username" autocomplete="username" required placeholder="you@example.com" class="form-input" />
+          <input id="login-email" ref="firstField" v-model.trim="email" type="email" name="email" autocomplete="username" required placeholder="you@example.com" class="form-input" />
         </div>
         <div>
           <label for="login-password" class="form-label">密碼</label>
@@ -85,41 +122,41 @@ function startGoogleLogin() {
         <div class="text-right">
           <button type="button" class="text-sm font-semibold text-brand-accent underline underline-offset-4" @click="emit('changeTab', 'forgot-password')">忘記密碼？</button>
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-sm">登入</button>
+        <button :disabled="submitting" type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-sm">登入</button>
       </form>
 
       <!-- 註冊：欄位與規則對應後端 RegisterRequest -->
       <form v-else-if="tab === 'register'" class="space-y-4" @submit.prevent="submit">
         <div>
           <label for="reg-email" class="form-label">Email <span class="text-brand-accent">*</span></label>
-          <input id="reg-email" ref="firstField" v-model.trim="email" type="email" required autocomplete="email" placeholder="you@example.com" :class="{ 'is-invalid': showErrors }" class="form-input" />
+          <input name="email" id="reg-email" ref="firstField" v-model.trim="email" type="email" required autocomplete="email" placeholder="you@example.com" :class="{ 'is-invalid': showErrors }" class="form-input" />
           <p v-if="showErrors" class="form-error">Email 格式不正確</p>
         </div>
         <div>
           <label for="reg-password" class="form-label">密碼 <span class="text-brand-accent">*</span></label>
-          <input id="reg-password" type="password" required minlength="8" maxlength="64" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,64}" autocomplete="new-password" placeholder="8–64 個字，包含英文字母與數字" :class="{ 'is-invalid': showErrors }" class="form-input" />
+          <input name="password" id="reg-password" type="password" required minlength="8" maxlength="64" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,64}" autocomplete="new-password" placeholder="8–64 個字，包含英文字母與數字" :class="{ 'is-invalid': showErrors }" class="form-input" />
           <p v-if="showErrors" class="form-error">密碼需包含英文字母與數字</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="reg-name" class="form-label">姓名 <span class="text-brand-accent">*</span></label>
-            <input id="reg-name" type="text" autocomplete="name" required maxlength="50" placeholder="王小明" class="form-input" />
+            <input name="name" id="reg-name" type="text" autocomplete="name" required maxlength="50" placeholder="王小明" class="form-input" />
           </div>
           <div>
             <label for="reg-phone" class="form-label">手機 <span class="text-brand-accent">*</span></label>
-            <input id="reg-phone" type="tel" autocomplete="tel-national" required pattern="09[0-9]{8}" inputmode="numeric" placeholder="0912345678" :class="{ 'is-invalid': showErrors }" class="form-input" />
+            <input name="phone" id="reg-phone" type="tel" autocomplete="tel-national" required pattern="09[0-9]{8}" inputmode="numeric" placeholder="0912345678" :class="{ 'is-invalid': showErrors }" class="form-input" />
             <p v-if="showErrors" class="form-error">手機需為 09 開頭的 10 碼數字</p>
             <p v-else class="form-hint">09 開頭的 10 碼數字</p>
           </div>
         </div>
         <div>
           <label for="reg-id" class="form-label">身分證字號 <span class="text-brand-accent">*</span></label>
-          <input id="reg-id" type="text" required pattern="[A-Za-z][0-9]{9}" maxlength="10" placeholder="A123456789" :class="{ 'is-invalid': showErrors }" class="form-input uppercase" />
+          <input name="identityNumber" id="reg-id" type="text" required pattern="[A-Za-z][0-9]{9}" maxlength="10" placeholder="A123456789" :class="{ 'is-invalid': showErrors }" class="form-input uppercase" />
           <p v-if="showErrors" class="form-error">身分證格式錯誤</p>
         </div>
         <div>
           <label for="reg-address" class="form-label">地址 <span class="text-brand-accent">*</span></label>
-          <input id="reg-address" type="text" autocomplete="street-address" required maxlength="100" placeholder="台北市內湖區瑞光路 100 號" class="form-input" />
+          <input name="address" id="reg-address" type="text" autocomplete="street-address" required maxlength="100" placeholder="台北市內湖區瑞光路 100 號" class="form-input" />
         </div>
         <div>
           <label class="flex items-start gap-3 text-sm text-gray-600">
@@ -128,7 +165,7 @@ function startGoogleLogin() {
           </label>
           <p v-if="showErrors" class="form-error">您必須同意服務條款才能註冊</p>
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-sm">建立帳號</button>
+        <button :disabled="submitting" type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-sm">建立帳號</button>
       </form>
 
       <form v-else-if="tab === 'forgot-password'" class="mt-6 space-y-4" @submit.prevent="submit">
