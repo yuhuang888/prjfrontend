@@ -34,14 +34,6 @@ async function submit() {
         }),
       })
 
-      // Controller 的 Ok("密碼重設成功") 回傳文字
-      const text = await response.text()
-
-      if (!response.ok) {
-        message.value = text || `重設失敗（HTTP ${response.status}）`
-        return
-      }
-
       valid.value = true
       message.value = text || '密碼重設成功'
       password.value = ''
