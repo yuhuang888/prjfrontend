@@ -1,0 +1,69 @@
+// 呼叫後端 API 的共用函式
+// 開發時網址開頭是 /api，由 vite.config.js 的 proxy 轉給後端
+// 後端錯誤統一回傳 Problem Details：{ title, status, detail, errors? }
+
+export class ApiError extends Error {
+  constructor(status, message) {
+    super(message)
+    this.status = status
+  }
+}
+
+// 從 Problem Details 取出給使用者看的訊息
+function errorMessage(status, body) {
+  if (body && typeof body === 'object') {
+    if (body.detail) return body.detail
+    // [ApiController] 的模型驗證錯誤：{ errors: { Title: ['…'] } }，取第一則
+    const first = body.errors && Object.values(body.errors).flat()[0]
+    if (first) return first
+    if (body.title) return body.title
+  }
+  if (typeof body === 'string' && body) return body
+  if (status === 403) return '你沒有權限進行這個動作'
+  if (status === 404) return '找不到資料'
+  return `發生錯誤（HTTP ${status}）`
+}
+
+async function readBody(response) {
+  const text = await response.text()
+  if (!text) return null
+  try {
+    return JSON.parse(text)
+  } catch {
+    return text
+  }
+}
+
+/**
+ * @param {string} url
+ * @param {{ method?: string, query?: Record<string, any>, json?: any, body?: BodyInit }} [options]
+ */
+export async function request(url, { method = 'GET', query, json, body } = {}) {
+  if (query) {
+    const params = new URLSearchParams()
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined && value !== null && value !== '') params.append(key, value)
+    }
+    const qs = params.toString()
+    if (qs) url += `?${qs}`
+  }
+
+  const init = { method, headers: { Accept: 'application/json' } }
+  if (json !== undefined) {
+    init.headers['Content-Type'] = 'application/json'
+    init.body = JSON.stringify(json)
+  } else if (body !== undefined) {
+    init.body = body
+  }
+
+  let response
+  try {
+    response = await fetch(url, init)
+  } catch {
+    throw new ApiError(0, '無法連線到伺服器，請確認後端已啟動')
+  }
+
+  const data = await readBody(response)
+  if (!response.ok) throw new ApiError(response.status, errorMessage(response.status, data))
+  return data
+}

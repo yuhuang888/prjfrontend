@@ -1,7 +1,9 @@
 <script setup>
+import { onMounted, ref } from 'vue'
 import { ArrowRight, Award, CarFront, MessageSquare } from 'lucide-vue-next'
 import CarCard from '@/components/car/CarCard.vue'
-import { cars, favorites, photo, posts } from '@/mock'
+import { cars, favorites, photo } from '@/mock'
+import { getPosts } from '@/api/posts'
 import { CATEGORY_LABEL } from '@/constants'
 import { formatDate } from '@/utils/format'
 import { usePreview } from '@/composables/usePreview'
@@ -10,7 +12,15 @@ const { isLoggedIn } = usePreview()
 const available = cars.filter((c) => c.status === 'Available')
 const latest = [...available].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6)
 const fuelTabs = [['', '全部'], ['Gasoline', '汽油'], ['Hybrid', '油電'], ['Electric', '電動'], ['Diesel', '柴油']]
-const latestPosts = posts.slice(0, 3)
+// 車主論壇最新討論：GET /api/posts?pageSize=3
+const latestPosts = ref([])
+onMounted(async () => {
+  try {
+    latestPosts.value = (await getPosts({ pageSize: 3 })).items
+  } catch {
+    latestPosts.value = [] // 載入失敗就不顯示，不影響首頁其他區塊
+  }
+})
 const isFav = (id) => isLoggedIn.value && favorites.some((f) => f.carId === id)
 const stats = [
   ['3', ' 家', '台北、台中、高雄分店', '預約時間到店賞車'],

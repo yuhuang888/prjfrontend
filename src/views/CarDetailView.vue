@@ -1,11 +1,12 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Maximize2, ChevronLeft, ChevronRight, Clock, Calendar, Gauge, Zap, MapPin, CalendarCheck, CalendarClock, CreditCard, HandCoins, Heart, Info, Building2, Phone, PhoneCall, Navigation, PenSquare, MessageSquare, ArrowRight } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import SectionCard from '@/components/common/SectionCard.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import CategoryPill from '@/components/forum/CategoryPill.vue'
-import { branchById, carById, favorites, posts, reservations, offers } from '@/mock'
+import { branchById, carById, favorites, reservations, offers } from '@/mock'
+import { getPosts } from '@/api/posts'
 import { CAR_STATUS, DEPOSIT_RATE, FUEL_LABEL, TRANSMISSION_LABEL } from '@/constants'
 import { carNo, carTitle, depositOf, formatDate, formatDateTime, formatDisplacement, formatPhone, formatPrice, formatPriceWan } from '@/utils/format'
 import { usePreview } from '@/composables/usePreview'
@@ -20,7 +21,20 @@ const sellable = computed(() => car.value.status === 'Available')
 const favorited = computed(() => isLoggedIn.value && favorites.some((f) => f.carId === car.value.id))
 const myReservation = computed(() => (isLoggedIn.value ? reservations.find((r) => r.carId === car.value.id) : undefined))
 const myOffer = computed(() => (isLoggedIn.value ? offers.find((o) => o.carId === car.value.id) : undefined))
-const related = computed(() => posts.filter((p) => p.carId === car.value.id))
+
+// 這台車的論壇討論：GET /api/posts?carId=&pageSize=5
+const related = ref([])
+const relatedTotal = ref(0)
+watch(() => car.value.id, async (carId) => {
+  try {
+    const result = await getPosts({ carId, pageSize: 5 })
+    related.value = result.items
+    relatedTotal.value = result.totalCount
+  } catch {
+    related.value = []
+    relatedTotal.value = 0
+  }
+}, { immediate: true })
 
 const quick = computed(() => [
   { icon: Calendar, label: '出廠年份', value: `${car.value.productionYear} 年式` },
@@ -145,7 +159,7 @@ const specs = computed(() => [
       </section>
 
       <SectionCard title="車主論壇討論">
-        <template #badge><span class="px-2.5 py-0.5 rounded-full bg-brand-gray text-xs font-bold">{{ related.length }}</span></template>
+        <template #badge><span class="px-2.5 py-0.5 rounded-full bg-brand-gray text-xs font-bold">{{ relatedTotal }}</span></template>
         <template #action>
           <RouterLink :to="`/forum/new?carId=${car.id}`" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-black hover:bg-brand-accent text-white text-sm font-semibold self-start sm:self-auto"><PenSquare class="w-4 h-4" />發表這台車的討論</RouterLink>
         </template>

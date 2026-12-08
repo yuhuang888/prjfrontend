@@ -1,6 +1,7 @@
 # 好車行前端（Vue 3 + Vite + JavaScript + Tailwind CSS）
 
-這一版**只有畫面（template）**，按鈕都還沒有互動，也還沒串接 API，資料來自 `src/mock/`。
+這一版大部分頁面**只有畫面（template）**，資料來自 `src/mock/`。
+**車主論壇已串接後端 API**（`src/api/posts.js`），見下方「論壇 API 串接」。
 
 ## 只想看畫面
 
@@ -44,6 +45,7 @@ npm run build:preview  # 重新產生單一 HTML 預覽檔
 
 ```
 src/
+  api/              呼叫後端 API（http.js 共用、posts.js 論壇）
   types/            資料格式說明（JSDoc 註解，對應資料庫與後端 DTO，camelCase，不含 CostPrice）
   constants/        狀態、分類、燃料等標籤（與後端常數、CHECK 約束一致）
   utils/format.js   金額、里程、電話、UTC→台灣時間
@@ -53,10 +55,19 @@ src/
     layout/         AppHeader、AppFooter、PreviewBar（只在預覽檔出現）
     common/         彈窗、確認框、分頁、空狀態、麵包屑、狀態標籤…
     car/            CarCard、CarSummary、CarCell
-    forum/          PostRow、CommentItem、CommentForm、RichEditorMock、CategoryPill
+    forum/          PostRow、CommentItem、CommentForm、RichEditor（CKEditor 5）、CategoryPill
     modals/         AuthModal、CompleteProfileModal、BookingModal、OfferModal、DepositModal、ModalHost
   views/            各頁面；member/ 為會員中心
 ```
+
+## 論壇 API 串接
+
+- 先啟動後端（`vite.config.js` 的 proxy 把 `/api`、`/uploads` 轉給後端），再 `npm run dev`
+- 後端目前沒有 JWT，發文、留言、刪除由前端帶 `userId`，存在 `localStorage`（`src/composables/useCurrentUser.js`）
+  - 測試時在瀏覽器 Console 執行 `localStorage.setItem('userId', '1')` 後重新整理，就是會員 1 登入
+  - 登入串好後，登入成功時呼叫 `setCurrentUserId(member.id)`，登出時呼叫 `setCurrentUserId(null)`
+  - 之後做 JWT 時：拿掉 `src/api/posts.js` 裡的 `userId`，改成帶 token
+- 發文頁的車輛選單暫時用 `src/mock` 的車輛（id 對應 data.sql），車輛 API 串好後替換
 
 ## 之後要做
 

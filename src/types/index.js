@@ -103,8 +103,8 @@
  * @property {PostCategory} category
  * @property {string} createdAt
  * @property {string} authorName
- * @property {number | null} carId
- * @property {string | null} carName
+ * @property {number} carId
+ * @property {string} carName
  * @property {number} commentCount
  */
 
@@ -117,9 +117,12 @@
  * @property {string} createdAt
  * @property {number} authorId
  * @property {string} authorName
- * @property {number | null} carId
- * @property {string | null} carName
- * @property {CommentItem[]} comments
+ * @property {number} carId              後端 CarPosts.CarId 必填，文章一定有關聯車輛
+ * @property {string} carName            「品牌 車型」
+ * @property {string | null} carImageUrl 車輛主圖
+ * @property {number} carPrice           售價
+ * @property {string} carStatus          車輛狀態（見 CAR_STATUS）
+ * @property {CommentItem[]} comments    第一層留言，回覆放在各留言的 replies
  */
 
 export {}
