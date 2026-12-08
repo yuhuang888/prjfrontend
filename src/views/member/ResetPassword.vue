@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { resetPassword as requestPasswordReset } from '../../api/auth.js'
 
 const route = useRoute()
 const email = computed(() => typeof route.query.email === 'string' ? route.query.email : '')
@@ -24,22 +25,18 @@ async function submit() {
     message.value = '正在重設密碼…'
 
     try {
-      const response = await fetch('/api/UserPwReset/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: email.value,
-          newPassword: password.value,
-          confirmPassword: confirmation.value,
-        }),
+      const result = await requestPasswordReset({
+        email: email.value,
+        newPassword: password.value,
+        confirmPassword: confirmation.value,
       })
 
       valid.value = true
-      message.value = text || '密碼重設成功'
+      message.value = result || '密碼重設成功'
       password.value = ''
       confirmation.value = ''
-    } catch {
-      message.value = '無法連線到後端，請確認 API 已啟動'
+    } catch (error) {
+      message.value = error.message
     }
   }
 }
