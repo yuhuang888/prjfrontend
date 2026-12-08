@@ -3,8 +3,10 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { UserRound, Heart, CalendarCheck, HandCoins, Car, Receipt, NotebookPen, LogOut } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import { favorites, me, myPosts, offers, orders, reservations, tradeIns } from '@/mock'
-import { formatDate } from '@/utils/format'
+import { favorites, myPosts, offers, orders, reservations, tradeIns } from '@/mock'
+import { currentMember, useLogout } from '@/composables/useAuth'
+
+const logout = useLogout()
 
 const route = useRoute()
 const title = computed(() => route.meta.title ?? '會員中心')
@@ -27,10 +29,9 @@ const isActive = (to) => route.path.startsWith(to)
       <aside class="lg:col-span-3 lg:sticky lg:top-24 space-y-4">
         <div class="bg-brand-black text-white rounded-2xl p-6 shadow-lg">
           <div class="flex items-center gap-3">
-            <span class="w-12 h-12 rounded-full bg-brand-accent flex items-center justify-center text-lg font-bold">{{ me.name.slice(0, 1) }}</span>
-            <div class="min-w-0"><p class="font-bold text-lg truncate">{{ me.name }}</p><p class="text-xs text-gray-400 truncate">{{ me.email }}</p></div>
+            <span class="w-12 h-12 rounded-full bg-brand-accent flex items-center justify-center text-lg font-bold">{{ currentMember?.name.slice(0, 1) }}</span>
+            <div class="min-w-0"><p class="font-bold text-lg truncate">{{ currentMember?.name }}</p><p class="text-xs text-gray-400 truncate">{{ currentMember?.email }}</p></div>
           </div>
-          <p class="text-xs text-gray-500 mt-4">加入日期 {{ formatDate(me.createdAt) }}</p>
         </div>
         <nav class="bg-white rounded-2xl p-2 shadow-sm border border-gray-100 flex lg:flex-col gap-1 overflow-x-auto no-scrollbar" aria-label="會員中心">
           <RouterLink v-for="t in tabs" :key="t.to" :to="t.to"
@@ -39,7 +40,7 @@ const isActive = (to) => route.path.startsWith(to)
             <component :is="t.icon" class="w-4 h-4" /><span class="flex-1">{{ t.label }}</span>
             <span v-if="t.count !== undefined" :class="isActive(t.to) ? 'text-gray-300' : 'text-gray-400'" class="text-xs">{{ t.count }}</span>
           </RouterLink>
-          <button type="button" class="hidden lg:flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-400 hover:bg-brand-gray hover:text-brand-black border-t border-gray-100 mt-1"><LogOut class="w-4 h-4" />登出</button>
+          <button type="button" @click="logout" class="hidden lg:flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-400 hover:bg-brand-gray hover:text-brand-black border-t border-gray-100 mt-1"><LogOut class="w-4 h-4" />登出</button>
         </nav>
       </aside>
       <div class="lg:col-span-9 min-w-0"><RouterView /></div>

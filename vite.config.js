@@ -10,7 +10,11 @@ export default defineConfig({
   server: {
     // 之後串接 API 時使用：/api、/uploads、/images 轉給後端（CarShop 的 http 位址）
     proxy: {
-      '/api': 'http://localhost:5054',
+      '/api': {
+        target: 'https://localhost:7075',
+        changeOrigin: true,
+        secure: false, // 本機開發憑證
+      },
       '/uploads': 'http://localhost:5054',
       '/images': 'http://localhost:5054',
     },
