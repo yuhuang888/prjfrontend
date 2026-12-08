@@ -37,14 +37,17 @@ watch([() => props.tab, dialog], ([tab, element]) => {
 async function submit(event) {
     if (submitting.value) 
     return
-    if (props.tab === 'forgot-password') {
-      status.value = '密碼重設服務尚未串接，驗證信尚未寄出。'
-      return
-  }
 
   const isLogin = props.tab === 'login'
-  const url = isLogin ? '/api/Users/login' : '/api/Users'
-  const data = Object.fromEntries(new FormData(event.currentTarget))
+  const isForgotPassword = props.tab === 'forgot-password'
+
+  let url = '/api/Users'
+  if (isLogin) url = '/api/Users/login'
+  if (isForgotPassword) url = '/api/UserPwReset/forgot-password'
+
+  const data = isForgotPassword
+  ? { email: email.value.trim() }
+  : Object.fromEntries(new FormData(event.currentTarget))
 
   status.value = '送出中…'
   submitting.value = true
@@ -97,6 +100,7 @@ function startGoogleLogin() {
         <X class="h-5 w-5" aria-hidden="true" />
       </button>
       <BrandLogo small class="mb-6" />
+      <!-- 忘記密碼 -->
       <h2 id="auth-title" class="text-2xl font-bold text-brand-black">{{ title }}</h2>
       <p v-if="tab === 'forgot-password'" class="mt-2 text-sm text-gray-600">輸入註冊時使用的 Email，以取得重設密碼連結。</p>
 

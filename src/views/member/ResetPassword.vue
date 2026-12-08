@@ -1,20 +1,54 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const email = computed(() => typeof route.query.email === 'string' ? route.query.email : '')
 
 const password = ref('')
 const confirmation = ref('')
 const message = ref('')
 const valid = ref(false)
 
-function submit() {
+async function submit() {
   valid.value = false
   if (!password.value || !confirmation.value) message.value = '請輸入完整的密碼'
   else if (!/^(?=.*[A-Za-z])(?=.*[0-9]).{8,64}$/.test(password.value)) message.value = '密碼需為 8–64 個字，包含英文字母與數字'
   else if (password.value !== confirmation.value) message.value = '兩次輸入的密碼不一致'
   else {
-    valid.value = true
-    message.value = '密碼格式驗證通過。此為展示頁，密碼尚未變更。'
-    password.value = confirmation.value = ''
+    if (!email.value) {
+    message.value = '重設連結缺少 Email，請從信件中的連結開啟'
+    return
+    }
+
+    message.value = '正在重設密碼…'
+
+    try {
+      const response = await fetch('/api/UserPwReset/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.value,
+          newPassword: password.value,
+          confirmPassword: confirmation.value,
+        }),
+      })
+
+      // Controller 的 Ok("密碼重設成功") 回傳文字
+      const text = await response.text()
+
+      if (!response.ok) {
+        message.value = text || `重設失敗（HTTP ${response.status}）`
+        return
+      }
+
+      valid.value = true
+      message.value = text || '密碼重設成功'
+      password.value = ''
+      confirmation.value = ''
+    } catch {
+      message.value = '無法連線到後端，請確認 API 已啟動'
+    }
   }
 }
 </script>
@@ -35,7 +69,7 @@ function submit() {
       <form class="mt-5 space-y-4" @submit.prevent="submit" @input="message = ''">
         <div>
           <label for="reset-email" class="form-label">會員信箱</label>
-          <input id="reset-email" value="member@example.com" readonly class="w-full rounded-lg border border-gray-200 bg-brand-gray px-4 py-3 text-sm text-gray-600" />
+          <input id="reset-email" type="email" :value="email" readonly class="w-full rounded-lg border border-gray-200 bg-brand-gray px-4 py-3 text-sm text-gray-600" />
         </div>
         <div>
           <label for="reset-password" class="form-label">新密碼</label>
@@ -48,7 +82,6 @@ function submit() {
         <button class="w-full rounded-xl bg-brand-accent py-3.5 font-bold text-white hover:bg-red-700">確認修改密碼</button>
         <p role="status" class="text-center text-sm" :class="valid ? 'text-gray-700' : 'text-brand-accent'">{{ message }}</p>
       </form>
-      <p class="mt-4 text-center text-sm text-gray-500">此為互動畫面展示，未連接資料庫。</p>
     </div>
   </section>
 </template>
