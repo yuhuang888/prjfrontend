@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
+import { currentMember } from '@/composables/useAuth'
 import HomeView from '@/views/HomeView.vue'
 
 const routes = [
@@ -30,7 +31,7 @@ const routes = [
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
 ]
 
-export default createRouter({
+const router = createRouter({
   // standalone（單一 HTML 預覽檔）用 hash 模式，直接開檔案也能切換頁面
   history: import.meta.env.MODE === 'standalone' ? createWebHashHistory() : createWebHistory(),
   routes,
@@ -41,3 +42,11 @@ export default createRouter({
     return to.hash ? { el: to.hash, behavior: 'smooth' } : { top: 0 }
   },
 })
+
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth && !currentMember.value) {
+    return { path: '/', query: { modal: 'login' }, replace: true }
+  }
+})
+
+export default router

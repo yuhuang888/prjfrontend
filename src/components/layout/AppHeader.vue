@@ -4,7 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { CalendarCheck, ChevronDown, Heart, HandCoins, Car, Receipt, NotebookPen, UserRound, LogIn, LogOut, Menu } from 'lucide-vue-next'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import { usePreview } from '@/composables/usePreview'
-import { me } from '@/mock'
+import { currentMember, useLogout } from '@/composables/useAuth'
+const logout = useLogout()
 
 const route = useRoute()
 const router = useRouter()
@@ -26,7 +27,16 @@ function closeUserMenuOnEscape() {
   showUserMenu.value = false
   userMenuButton.value?.focus()
 }
-const showMobileMenu = computed(() => state.value === 'mobilemenu')
+const showMobileMenu = ref(false)
+watch(() => route.fullPath, () => {
+  showMobileMenu.value = state.value === 'mobilemenu'
+}, { immediate: true })
+
+function handleLogout() {
+  showMobileMenu.value = false
+  showUserMenu.value = false
+  return logout()
+}
 
 const isHome = computed(() => route.name === 'home')
 const activeTab = computed(() => {
@@ -106,27 +116,27 @@ const memberLinks = [
 
           <div v-else class="relative" @keydown.esc="closeUserMenuOnEscape">
             <button ref="userMenuButton" type="button" :aria-expanded="showUserMenu" @click="showUserMenu = !showUserMenu" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium transition-colors">
-              <span class="w-7 h-7 rounded-full bg-brand-accent flex items-center justify-center text-xs font-bold">{{ me.name.slice(0, 1) }}</span>
-              <span class="sr-only sm:not-sr-only">{{ me.name }}</span>
+              <span class="w-7 h-7 rounded-full bg-brand-accent flex items-center justify-center text-xs font-bold">{{ currentMember.name.slice(0, 1) }}</span>
+              <span class="sr-only sm:not-sr-only">{{ currentMember.name }}</span>
               <ChevronDown class="w-4 h-4 text-gray-400" />
             </button>
             <div v-if="showUserMenu" class="absolute right-0 top-full mt-3 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 text-sm text-brand-black">
               <div class="px-4 pt-2 pb-3 mb-1 border-b border-gray-100">
-                <p class="font-bold">{{ me.name }}</p>
-                <p class="text-xs text-gray-400">{{ me.email }}</p>
+                <p class="font-bold">{{ currentMember.name }}</p>
+                <p class="text-xs text-gray-400">{{ currentMember.email }}</p>
               </div>
               <RouterLink v-for="link in memberLinks" :key="link.to" :to="link.to" @click="showUserMenu = false" class="flex items-center gap-3 px-4 py-2.5 hover:bg-brand-gray">
                 <component :is="link.icon" class="w-4 h-4 text-gray-400" />{{ link.label }}
               </RouterLink>
               <div class="border-t border-gray-100 mt-1 pt-1">
-                <button type="button" class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-brand-gray text-gray-600">
+                <button type="button" @click="handleLogout" class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-brand-gray text-gray-600">
                   <LogOut class="w-4 h-4 text-gray-400" />登出
                 </button>
               </div>
             </div>
           </div>
 
-          <button type="button" aria-label="開啟選單" class="lg:hidden text-white p-2.5 rounded-lg hover:bg-white/10 transition-colors">
+          <button type="button" :aria-expanded="showMobileMenu" aria-label="行動選單" @click="showMobileMenu = !showMobileMenu" class="lg:hidden text-white p-2.5 rounded-lg hover:bg-white/10 transition-colors">
             <Menu class="w-6 h-6" />
           </button>
         </div>
@@ -156,13 +166,13 @@ const memberLinks = [
         <button type="button" aria-haspopup="dialog" @click="openLogin" class="flex items-center justify-center gap-2 bg-brand-accent text-white font-semibold py-3.5 rounded-xl"><LogIn class="w-4 h-4" />立即登入</button>
       </div>
       <div v-else class="pt-1">
-        <p class="px-4 pb-2 text-xs tracking-widest text-gray-500">會員　{{ me.name }}</p>
+        <p class="px-4 pb-2 text-xs tracking-widest text-gray-500">會員　{{ currentMember.name }}</p>
         <div class="grid grid-cols-2 gap-2">
           <RouterLink v-for="link in memberLinks" :key="link.to" :to="link.to" class="px-4 py-3 rounded-xl bg-white/5 text-sm text-gray-200">{{ link.label }}</RouterLink>
         </div>
         <div class="grid grid-cols-2 gap-2 mt-2">
           <button type="button" class="flex items-center justify-center gap-2 bg-brand-accent text-white font-semibold py-3.5 rounded-xl"><CalendarCheck class="w-4 h-4" />預約賞車</button>
-          <button type="button" class="py-3.5 rounded-xl border border-white/20 text-gray-300 font-semibold">登出</button>
+          <button type="button" @click="handleLogout" class="py-3.5 rounded-xl border border-white/20 text-gray-300 font-semibold">登出</button>
         </div>
       </div>
     </div>

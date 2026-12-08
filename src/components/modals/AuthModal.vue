@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { signIn } from '@/composables/useAuth'
 import { X } from 'lucide-vue-next'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
@@ -69,7 +70,8 @@ async function submit(event) {
 
     if (isLogin) {
       const member = await response.json()
-      status.value = `${member.name}，登入成功！`
+      signIn(member)
+      emit('changeTab', null)
       } else {
         status.value = await response.text() // 會員註冊成功
       }
