@@ -8,7 +8,7 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import { getPostBrands, getPosts } from '@/api/posts'
 import { CATEGORY_LABEL } from '@/constants'
 
-// 篩選條件放在網址（?keyword=&category=&brand=&carId=&sort=&page=），重新整理、上一頁都能保留
+// 篩選條件放在網址（?keyword=&category=&brand=&sort=&page=），重新整理、上一頁都能保留
 const PAGE_SIZE = 20
 const route = useRoute()
 const router = useRouter()
@@ -17,7 +17,6 @@ const filters = computed(() => ({
   keyword: typeof route.query.keyword === 'string' ? route.query.keyword : '',
   category: CATEGORY_LABEL[route.query.category] ? route.query.category : '',
   brand: typeof route.query.brand === 'string' ? route.query.brand : '',
-  carId: Number(route.query.carId) > 0 ? Number(route.query.carId) : null,
   sort: route.query.sort === 'comments' ? 'comments' : 'newest',
   page: Number(route.query.page) > 1 ? Number(route.query.page) : 1,
 }))
@@ -71,8 +70,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const { carId, ...rest } = filters.value
-    const result = await getPosts({ ...rest, carId: carId ?? undefined, pageSize: PAGE_SIZE })
+    const result = await getPosts({ ...filters.value, pageSize: PAGE_SIZE })
     if (id !== requestId) return
     posts.value = result.items
     totalCount.value = result.totalCount
@@ -101,11 +99,6 @@ const chips = computed(() => {
   if (f.keyword) list.push({ key: 'keyword', label: `關鍵字：${f.keyword}` })
   if (f.category) list.push({ key: 'category', label: `分類：${CATEGORY_LABEL[f.category]}` })
   if (f.brand) list.push({ key: 'brand', label: `品牌：${f.brand}` })
-  if (f.carId) {
-    // 從車輛頁進來（?carId=）：車名用文章上的 carName
-    const name = posts.value.find((p) => p.carId === f.carId)?.carName
-    list.push({ key: 'carId', label: `車輛：${name ?? '#' + f.carId}` })
-  }
   return list
 })
 const hasFilters = computed(() => chips.value.length > 0)

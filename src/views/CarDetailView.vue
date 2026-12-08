@@ -175,7 +175,8 @@ const specs = computed(() => [
         </div>
         <p v-else class="text-center py-8 text-gray-400 text-sm">目前還沒有這台車的討論，按右上角搶先分享！</p>
         <div v-if="related.length" class="pt-5 mt-4 border-t border-gray-100 text-center">
-          <RouterLink :to="`/forum?carId=${car.id}`" class="text-sm font-semibold hover:text-brand-accent inline-flex items-center gap-1">在車主論壇看全部討論<ArrowRight class="w-4 h-4" /></RouterLink>
+          <!-- 論壇沒有車輛篩選，用關鍵字搜尋車名（後端關鍵字會比對「品牌 車型」） -->
+          <RouterLink :to="{ path: '/forum', query: { keyword: carTitle(car) } }" class="text-sm font-semibold hover:text-brand-accent inline-flex items-center gap-1">在車主論壇看全部討論<ArrowRight class="w-4 h-4" /></RouterLink>
         </div>
       </SectionCard>
     </div>
