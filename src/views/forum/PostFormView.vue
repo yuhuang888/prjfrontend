@@ -15,7 +15,7 @@ import { useCurrentUser } from '@/composables/useCurrentUser'
 const props = defineProps({ id: String })
 const route = useRoute()
 const router = useRouter()
-const { userId, isLoggedIn } = useCurrentUser()
+const { userId, isLoggedIn, resolving } = useCurrentUser()
 const isEdit = computed(() => !!props.id)
 
 const form = ref({ category: null, title: '', carId: null, content: '' })
@@ -149,7 +149,7 @@ const crumbs = computed(() => [
   <main class="pt-20 min-h-screen">
     <PageBreadcrumb :items="crumbs" />
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
-      <div v-if="loading" class="py-24 text-center text-sm text-gray-400">載入中…</div>
+      <div v-if="loading || resolving" class="py-24 text-center text-sm text-gray-400">載入中…</div>
 
       <div v-else-if="loadError || !isLoggedIn || !isAuthor" class="bg-white rounded-2xl p-10 shadow-sm border border-gray-100 text-center">
         <component :is="loadError ? AlertCircle : Lock" class="w-10 h-10 mx-auto text-gray-300" />

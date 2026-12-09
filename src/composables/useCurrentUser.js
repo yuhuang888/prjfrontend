@@ -1,28 +1,61 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { currentMember } from './useAuth'
+import { request } from '@/api/http'
 
-// 目前登入的會員 Id（暫時版）
-// 後端還沒有 JWT，論壇需要會員的 API 由前端帶 userId，這裡先存在 localStorage。
-//   登入成功後呼叫 setCurrentUserId(member.id)，登出時呼叫 setCurrentUserId(null)
-//   開發測試：在瀏覽器 Console 執行 localStorage.setItem('userId', '1') 後重新整理
-// 之後做 JWT 時，改成從 token 取得會員資料，論壇 API 也不用再帶 userId。
-const STORAGE_KEY = 'userId'
+// 論壇用的「目前會員 Id」，跟著登入狀態（useAuth 的 currentMember）走
+// 後端論壇 API 需要 userId，但登入 API 只回傳 name、account（Email），沒有 Id
+//   → 有 Id 就直接用；沒有時用 GET /api/Users 依 Email 找出 Id
+// 之後登入 API 回傳 Id（或改用 JWT）時，就不需要查詢
+const CACHE_KEY = 'haoche.memberId' // { email, id }，和登入狀態一樣存在 sessionStorage
 
-function load() {
-  const id = Number(localStorage.getItem(STORAGE_KEY))
-  return Number.isInteger(id) && id > 0 ? id : null
+const userId = ref(null)
+const resolving = ref(false)
+
+function readCache(email) {
+  try {
+    const cache = JSON.parse(sessionStorage.getItem(CACHE_KEY))
+    return cache?.email === email && Number.isInteger(cache.id) ? cache.id : null
+  } catch {
+    return null
+  }
 }
 
-const userId = ref(load())
-
-export function setCurrentUserId(id) {
-  userId.value = id ?? null
-  if (id) localStorage.setItem(STORAGE_KEY, String(id))
-  else localStorage.removeItem(STORAGE_KEY)
+async function findIdByEmail(email) {
+  const users = await request('/api/Users')
+  const user = users.find((u) => u.email?.toLowerCase() === email.toLowerCase())
+  return user?.id ?? null
 }
+
+let requestId = 0
+watch(currentMember, async (member) => {
+  const id = ++requestId
+  if (!member) {
+    userId.value = null
+    sessionStorage.removeItem(CACHE_KEY)
+    return
+  }
+  const known = Number.isInteger(member.id) ? member.id : readCache(member.email)
+  if (known) {
+    userId.value = known
+    return
+  }
+  resolving.value = true
+  try {
+    const found = await findIdByEmail(member.email)
+    if (id !== requestId) return
+    userId.value = found
+    if (found) sessionStorage.setItem(CACHE_KEY, JSON.stringify({ email: member.email, id: found }))
+  } catch {
+    if (id === requestId) userId.value = null
+  } finally {
+    if (id === requestId) resolving.value = false
+  }
+}, { immediate: true })
 
 export function useCurrentUser() {
   return {
     userId,
     isLoggedIn: computed(() => userId.value !== null),
+    resolving, // 已登入、正在查會員 Id
   }
 }

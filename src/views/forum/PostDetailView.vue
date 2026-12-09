@@ -15,7 +15,7 @@ import { useCurrentUser } from '@/composables/useCurrentUser'
 const props = defineProps({ id: { type: String, required: true } })
 const route = useRoute()
 const router = useRouter()
-const { userId: currentUserId, isLoggedIn } = useCurrentUser()
+const { userId: currentUserId, isLoggedIn, resolving } = useCurrentUser()
 
 // ---- 載入文章 ----
 const post = ref(null)
@@ -247,7 +247,7 @@ watch(() => props.id, async () => {
               </div>
             </div>
             <CommentForm v-if="isLoggedIn" ref="newCommentForm" :busy="posting" :error="postingError" @submit="submitNewComment" />
-            <div v-else class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-brand-gray border border-dashed border-gray-300 text-sm text-gray-600">
+            <div v-else-if="!resolving" class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-brand-gray border border-dashed border-gray-300 text-sm text-gray-600">
               <span class="flex items-center gap-2"><Lock class="w-4 h-4 text-gray-400" />登入後就能留言和回覆。</span>
               <button type="button" class="px-5 py-2 rounded-xl bg-brand-accent hover:bg-red-700 text-white text-xs font-semibold" @click="openLogin">立即登入</button>
             </div>
