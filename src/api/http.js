@@ -41,8 +41,11 @@ async function readBody(response) {
 export async function request(url, { method = 'GET', query, json, body } = {}) {
   if (query) {
     const params = new URLSearchParams()
-    for (const [key, value] of Object.entries(query)) {
-      if (value !== undefined && value !== null && value !== '') params.append(key, value)
+    for (const [key, rawValue] of Object.entries(query)) {
+      const values = Array.isArray(rawValue) ? rawValue : [rawValue]
+      for (const value of values) {
+        if (value !== undefined && value !== null && value !== '') params.append(key, value)
+      }
     }
     const qs = params.toString()
     if (qs) url += `?${qs}`

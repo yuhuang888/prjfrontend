@@ -31,6 +31,6 @@ export function formatPhone(d) {
 }
 
 export const carTitle = (car) => `${car.brand} ${car.model}`
-export const primaryImage = (car) => (car.images.find((i) => i.isPrimary) ?? car.images[0]).imageUrl
+export const primaryImage = (car) => (car.images?.find((i) => i.isPrimary) ?? car.images?.[0])?.imageUrl ?? ''
 export const depositOf = (car) => Math.round(car.sellingPrice * DEPOSIT_RATE) // 只供顯示，實際由後端計算
 export const carNo = (id) => `#${String(id).padStart(4, '0')}`

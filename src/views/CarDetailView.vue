@@ -5,7 +5,9 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import SectionCard from '@/components/common/SectionCard.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import CategoryPill from '@/components/forum/CategoryPill.vue'
-import { branchById, carById, favorites, reservations, offers } from '@/mock'
+import { branchById, favorites, reservations, offers } from '@/mock'
+import AlertBox from '@/components/common/AlertBox.vue'
+import { getCarDetail, normalizeCar } from '@/api/cars'
 import { getPosts } from '@/api/posts'
 import { CAR_STATUS, DEPOSIT_RATE, FUEL_LABEL, TRANSMISSION_LABEL } from '@/constants'
 import { carNo, carTitle, depositOf, formatDate, formatDateTime, formatDisplacement, formatPhone, formatPrice, formatPriceWan } from '@/utils/format'
@@ -14,18 +16,37 @@ import { usePreview } from '@/composables/usePreview'
 const props = defineProps({ id: { type: String, required: true } })
 const { isLoggedIn } = usePreview()
 
-// 之後改成呼叫 GET /api/cars/{id}
-const car = computed(() => carById(Number(props.id)) ?? carById(1))
-const branch = computed(() => branchById(car.value.branchId))
-const sellable = computed(() => car.value.status === 'Available')
-const favorited = computed(() => isLoggedIn.value && favorites.some((f) => f.carId === car.value.id))
-const myReservation = computed(() => (isLoggedIn.value ? reservations.find((r) => r.carId === car.value.id) : undefined))
-const myOffer = computed(() => (isLoggedIn.value ? offers.find((o) => o.carId === car.value.id) : undefined))
+const car = ref(null)
+const loading = ref(true)
+const error = ref('')
+const branch = computed(() => car.value?.branch ?? branchById(car.value?.branchId) ?? { name: '未提供分店', address: '', phone: '' })
+const sellable = computed(() => car.value?.status === 'Available')
+const favorited = computed(() => isLoggedIn.value && favorites.some((f) => f.carId === car.value?.id))
+const myReservation = computed(() => (isLoggedIn.value ? reservations.find((r) => r.carId === car.value?.id) : undefined))
+const myOffer = computed(() => (isLoggedIn.value ? offers.find((o) => o.carId === car.value?.id) : undefined))
+
+watch(() => props.id, async (id) => {
+  loading.value = true
+  error.value = ''
+  car.value = null
+  try {
+    car.value = normalizeCar(await getCarDetail(id))
+  } catch (cause) {
+    error.value = cause.message || '載入車輛資料失敗，請稍後再試。'
+  } finally {
+    loading.value = false
+  }
+}, { immediate: true })
 
 // 這台車的論壇討論：GET /api/posts?carId=&pageSize=5
 const related = ref([])
 const relatedTotal = ref(0)
-watch(() => car.value.id, async (carId) => {
+watch(() => car.value?.id, async (carId) => {
+  if (!carId) {
+    related.value = []
+    relatedTotal.value = 0
+    return
+  }
   try {
     const result = await getPosts({ carId, pageSize: 5 })
     related.value = result.items
@@ -43,17 +64,20 @@ const quick = computed(() => [
   { icon: MapPin, label: '所在分店', value: branch.value.name },
 ])
 const specs = computed(() => [
-  ['車輛編號', carNo(car.value.id)], ['銷售狀態', CAR_STATUS[car.value.status].label],
+  ['車輛編號', carNo(car.value.id)], ['銷售狀態', CAR_STATUS[car.value.status]?.label ?? car.value.status],
   ['品牌', car.value.brand], ['型號', car.value.model],
   ['出廠年份', `${car.value.productionYear} 年式`], ['行駛里程', `${car.value.mileage.toLocaleString('zh-TW')} 公里`],
-  ['排氣量', formatDisplacement(car.value.displacement)], ['燃料', FUEL_LABEL[car.value.fuelType]],
-  ['變速箱', TRANSMISSION_LABEL[car.value.transmission]], ['座位數', `${car.value.seats} 人座`],
+  ['排氣量', formatDisplacement(car.value.displacement)], ['燃料', FUEL_LABEL[car.value.fuelType] ?? car.value.fuelType],
+  ['變速箱', TRANSMISSION_LABEL[car.value.transmission] ?? car.value.transmission], ['座位數', `${car.value.seats} 人座`],
   ['車色', car.value.color], ['上架日期', formatDate(car.value.createdAt)],
 ])
 </script>
 
 <template>
   <main class="pt-20 min-h-screen">
+    <p v-if="loading" class="max-w-7xl mx-auto px-4 py-16 text-center text-sm text-gray-500">正在載入車輛資料…</p>
+    <div v-else-if="error" class="max-w-7xl mx-auto px-4 py-8"><AlertBox>{{ error }}</AlertBox></div>
+    <template v-else-if="car">
     <PageBreadcrumb :items="[{ label: '首頁', to: '/' }, { label: '車輛列表', to: '/cars' }, { label: carTitle(car) }]" :back="{ label: '返回車輛列表', to: '/cars' }" />
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-8">
@@ -61,14 +85,15 @@ const specs = computed(() => [
         <!-- 照片：CarImages，主圖優先 -->
         <div class="lg:col-span-7 space-y-4">
           <div class="relative aspect-[16/10] rounded-2xl overflow-hidden bg-gray-100 border border-gray-200">
-            <img :src="car.images[0].imageUrl" :alt="carTitle(car)" class="w-full h-full object-cover cursor-zoom-in" />
+            <img v-if="car.images.length" :src="car.images[0].imageUrl" :alt="carTitle(car)" class="w-full h-full object-cover cursor-zoom-in" />
+            <span v-else class="absolute inset-0 flex items-center justify-center text-sm text-gray-400">尚無車輛照片</span>
             <StatusBadge :status="car.status" class="absolute top-4 left-4 shadow-md" />
             <button type="button" aria-label="放大檢視" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center"><Maximize2 class="w-4 h-4" /></button>
             <template v-if="car.images.length > 1">
               <button type="button" aria-label="上一張" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black text-white flex items-center justify-center"><ChevronLeft class="w-5 h-5" /></button>
               <button type="button" aria-label="下一張" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black text-white flex items-center justify-center"><ChevronRight class="w-5 h-5" /></button>
             </template>
-            <span class="absolute bottom-3 right-4 text-xs font-mono font-semibold text-white bg-black/60 px-3 py-1.5 rounded-lg">1 / {{ car.images.length }}</span>
+            <span v-if="car.images.length" class="absolute bottom-3 right-4 text-xs font-mono font-semibold text-white bg-black/60 px-3 py-1.5 rounded-lg">1 / {{ car.images.length }}</span>
           </div>
           <div class="grid grid-cols-5 gap-2.5 sm:gap-3">
             <button v-for="(img, i) in car.images" :key="i" type="button" :class="i === 0 ? 'border-brand-accent ring-2 ring-brand-accent/25' : 'border-transparent opacity-65 hover:opacity-100'" class="relative aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all">
@@ -87,7 +112,7 @@ const specs = computed(() => [
             <div class="flex items-center gap-2 mb-1.5">
               <span class="text-xs font-bold tracking-[0.2em] text-brand-accent uppercase">{{ car.brand }}</span>
               <span class="text-xs text-gray-300">|</span>
-              <span class="text-xs font-medium text-gray-500">{{ FUEL_LABEL[car.fuelType] }} · {{ TRANSMISSION_LABEL[car.transmission] }}</span>
+              <span class="text-xs font-medium text-gray-500">{{ FUEL_LABEL[car.fuelType] ?? car.fuelType }} · {{ TRANSMISSION_LABEL[car.transmission] ?? car.transmission }}</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-bold leading-snug mb-5">{{ car.model }}</h1>
             <div class="bg-brand-gray/80 rounded-2xl p-5 border border-gray-200/70 mb-6">
@@ -180,5 +205,6 @@ const specs = computed(() => [
         </div>
       </SectionCard>
     </div>
+    </template>
   </main>
 </template>
