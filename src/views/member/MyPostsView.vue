@@ -12,7 +12,7 @@ import { useCurrentUser } from '@/composables/useCurrentUser'
 
 // GET /api/users/{userId}/posts；之後做 JWT 時可改成 GET /api/me/posts
 const PAGE_SIZE = 20
-const { userId, resolving } = useCurrentUser()
+const { userId } = useCurrentUser()
 
 const posts = ref([])
 const totalCount = ref(0)
@@ -21,7 +21,6 @@ const loading = ref(true)
 const error = ref('')
 
 async function load() {
-  if (resolving.value) return // 登入後還在查會員 Id，查到後 watch 會再載入一次
   if (!userId.value) {
     posts.value = []
     totalCount.value = 0

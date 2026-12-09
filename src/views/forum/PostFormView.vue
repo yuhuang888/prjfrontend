@@ -6,7 +6,10 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import RichEditor from '@/components/forum/RichEditor.vue'
 import { createPost, getPost, updatePost } from '@/api/posts'
-import { cars } from '@/mock' // TODO：車輛 API 串好後改成從後端取得車輛清單（id 要和資料庫一致）
+// 【假資料】關聯車輛選項的資料來源
+import { cars } from '@/mock'
+// 【正式版】關聯車輛選項的資料來源
+// import { request } from '@/api/http'
 import { CATEGORY_LABEL, CONTENT_MAX_LENGTH, TITLE_MAX_LENGTH } from '@/constants'
 import { carTitle, formatDateTime } from '@/utils/format'
 import { useCurrentUser } from '@/composables/useCurrentUser'
@@ -15,7 +18,7 @@ import { useCurrentUser } from '@/composables/useCurrentUser'
 const props = defineProps({ id: String })
 const route = useRoute()
 const router = useRouter()
-const { userId, isLoggedIn, resolving } = useCurrentUser()
+const { userId, isLoggedIn } = useCurrentUser()
 const isEdit = computed(() => !!props.id)
 
 const form = ref({ category: null, title: '', carId: null, content: '' })
@@ -50,9 +53,26 @@ watch(() => props.id, init, { immediate: true })
 
 const isAuthor = computed(() => !isEdit.value || post.value?.authorId === userId.value)
 
-// 車輛選項；編輯時原本關聯的車不在清單裡，也要能顯示
+// 關聯車輛的選項
+
+// 【假資料】
+// 車輛清單取自前端假資料（src/mock），Id 對應資料庫 Cars 資料表。
+const carList = ref(cars)
+
+// 【正式版】
+// 車輛清單取自後端 GET /api/Cars，載入失敗時清單為空。
+// const carList = ref([])
+// onMounted(async () => {
+//   try {
+//     carList.value = await request('/api/Cars')
+//   } catch {
+//     carList.value = []
+//   }
+// })
+
+// 編輯時原本關聯的車輛若不在清單中，仍列入選項
 const carOptions = computed(() => {
-  const options = cars.map((c) => ({ id: c.id, name: carTitle(c) }))
+  const options = carList.value.map((c) => ({ id: c.id, name: carTitle(c) }))
   if (post.value?.carId && !options.some((o) => o.id === post.value.carId)) {
     options.unshift({ id: post.value.carId, name: post.value.carName })
   }
@@ -149,7 +169,7 @@ const crumbs = computed(() => [
   <main class="pt-20 min-h-screen">
     <PageBreadcrumb :items="crumbs" />
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
-      <div v-if="loading || resolving" class="py-24 text-center text-sm text-gray-400">載入中…</div>
+      <div v-if="loading" class="py-24 text-center text-sm text-gray-400">載入中…</div>
 
       <div v-else-if="loadError || !isLoggedIn || !isAuthor" class="bg-white rounded-2xl p-10 shadow-sm border border-gray-100 text-center">
         <component :is="loadError ? AlertCircle : Lock" class="w-10 h-10 mx-auto text-gray-300" />
