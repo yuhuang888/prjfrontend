@@ -2,18 +2,33 @@
 import { onMounted, ref } from 'vue'
 import { ArrowRight, Award, CarFront, MessageSquare } from 'lucide-vue-next'
 import CarCard from '@/components/car/CarCard.vue'
-import { cars, favorites, photo } from '@/mock'
+import AlertBox from '@/components/common/AlertBox.vue'
+import { favorites, photo } from '@/mock'
+import { getCarCards, normalizeCar } from '@/api/cars'
 import { getPosts } from '@/api/posts'
 import { CATEGORY_LABEL } from '@/constants'
 import { formatDate } from '@/utils/format'
 import { usePreview } from '@/composables/usePreview'
 
 const { isLoggedIn } = usePreview()
-const available = cars.filter((c) => c.status === 'Available')
-const latest = [...available].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6)
+const latestCars = ref([])
+const availableCount = ref(0)
+const carsLoading = ref(true)
+const carsError = ref('')
 const fuelTabs = [['', '全部'], ['Gasoline', '汽油'], ['Hybrid', '油電'], ['Electric', '電動'], ['Diesel', '柴油']]
 // 車主論壇最新討論：GET /api/posts?pageSize=3
 const latestPosts = ref([])
+onMounted(async () => {
+  try {
+    const result = await getCarCards({ page: 1, pageSize: 6, sortBy: 'createdAt', sortOrder: 'desc' })
+    latestCars.value = (result.data ?? []).map(normalizeCar)
+    availableCount.value = Number(result.totalCount) || 0
+  } catch (cause) {
+    carsError.value = cause.message || '載入最新上架車輛失敗，請稍後再試。'
+  } finally {
+    carsLoading.value = false
+  }
+})
 onMounted(async () => {
   try {
     latestPosts.value = (await getPosts({ pageSize: 3 })).items
@@ -68,11 +83,16 @@ const stats = [
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <CarCard v-for="car in latest" :key="car.id" :car="car" :favorited="isFav(car.id)" />
+          <p v-if="carsLoading" class="col-span-full py-12 text-center text-gray-500">載入最新上架車輛中…</p>
+          <AlertBox v-else-if="carsError" class="col-span-full">{{ carsError }}</AlertBox>
+          <template v-else-if="latestCars.length">
+            <CarCard v-for="car in latestCars" :key="car.id" :car="car" :favorited="isFav(car.id)" :open-in-new-tab="true" />
+          </template>
+          <p v-else class="col-span-full py-12 text-center text-gray-500">目前沒有上架車輛。</p>
         </div>
         <div class="mt-12 text-center">
           <RouterLink to="/cars" class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-brand-black hover:bg-brand-accent text-white text-sm font-semibold shadow-md transition-all">
-            看全部車輛（共 {{ available.length }} 輛上架中）<ArrowRight class="w-4 h-4" />
+            看全部車輛（共 {{ availableCount }} 輛上架中）<ArrowRight class="w-4 h-4" />
           </RouterLink>
         </div>
       </div>
