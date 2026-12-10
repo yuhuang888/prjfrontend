@@ -1,5 +1,4 @@
 <script setup>
-import { branchById } from '@/mock'
 import { formatPrice, primaryImage } from '@/utils/format'
 defineProps({ car: { type: Object, required: true } })
 </script>
@@ -10,7 +9,7 @@ defineProps({ car: { type: Object, required: true } })
     <div class="min-w-0">
       <p class="text-[11px] font-bold tracking-[0.16em] text-gray-400 uppercase">{{ car.brand }}</p>
       <p class="font-bold text-brand-black truncate">{{ car.model }}</p>
-      <p class="text-xs text-gray-500 mt-0.5">{{ car.productionYear }} 年式 · {{ branchById(car.branchId).name }} · <b class="text-brand-black">{{ formatPrice(car.sellingPrice) }}</b></p>
+      <p class="text-xs text-gray-500 mt-0.5">{{ car.productionYear }} 年式 · {{ car.branch?.name ?? '分店未提供' }} · <b class="text-brand-black">{{ formatPrice(car.sellingPrice) }}</b></p>
     </div>
   </div>
 </template>

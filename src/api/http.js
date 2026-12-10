@@ -13,6 +13,7 @@ export class ApiError extends Error {
 function errorMessage(status, body) {
   if (body && typeof body === 'object') {
     if (body.detail) return body.detail
+    if (body.message) return body.message
     // [ApiController] 的模型驗證錯誤：{ errors: { Title: ['…'] } }，取第一則
     const first = body.errors && Object.values(body.errors).flat()[0]
     if (first) return first
@@ -53,7 +54,7 @@ export async function request(url, { method = 'GET', query, json, body } = {}) {
 
   const init = { method, headers: { Accept: 'application/json' } }
   const token = sessionStorage.getItem('accessToken')
-  if (token && url.startsWith('/api/UsersJwt/') && url !== '/api/UsersJwt/login') {
+  if (token && url.startsWith('/api/') && url !== '/api/UsersJwt/login') {
     init.headers.Authorization = `Bearer ${token}`
   }
   if (json !== undefined) {

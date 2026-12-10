@@ -61,7 +61,7 @@ const stats = [
           <p class="text-base sm:text-lg text-gray-300 font-light leading-relaxed mb-10 max-w-xl">台北、台中、高雄三家分店的二手車，線上看車況、預約賞車、議價，喜歡就直接付訂保留。</p>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
             <RouterLink to="/cars" class="inline-flex items-center justify-center gap-3 bg-white text-brand-black hover:bg-gray-100 font-semibold px-8 py-4 rounded-xl shadow-lg transition-all">看全部車輛<ArrowRight class="w-4 h-4" /></RouterLink>
-            <button type="button" class="inline-flex items-center justify-center gap-3 text-white border border-white/40 hover:border-white hover:bg-white/10 font-medium px-8 py-4 rounded-xl transition-all">預約賞車</button>
+            <RouterLink to="/?modal=booking-pick" class="inline-flex items-center justify-center gap-3 text-white border border-white/40 hover:border-white hover:bg-white/10 font-medium px-8 py-4 rounded-xl transition-all">預約賞車</RouterLink>
           </div>
         </div>
       </div>

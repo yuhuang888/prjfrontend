@@ -104,10 +104,10 @@ const memberLinks = [
         </nav>
 
         <div class="flex items-center gap-2 sm:gap-3">
-          <button type="button" class="hidden sm:inline-flex items-center gap-2 border border-white/30 hover:border-white hover:bg-white/10 text-white text-sm font-medium px-4 py-2 rounded-full transition-all">
+          <RouterLink :to="{ path: route.path, query: { ...route.query, modal: 'booking-pick' }, hash: route.hash }" class="hidden sm:inline-flex items-center gap-2 border border-white/30 hover:border-white hover:bg-white/10 text-white text-sm font-medium px-4 py-2 rounded-full transition-all">
             <CalendarCheck class="w-4 h-4" />
             <span>預約賞車</span>
-          </button>
+          </RouterLink>
 
           <button v-if="!isLoggedIn" type="button" aria-haspopup="dialog" @click="openLogin" :class="{ 'hidden sm:inline-flex': showMobileMenu, 'inline-flex': !showMobileMenu }" class="items-center gap-2 bg-brand-accent hover:bg-red-700 text-white text-sm font-semibold px-3 sm:px-5 py-2 rounded-full transition-all shadow-sm">
             <LogIn class="w-4 h-4" />
