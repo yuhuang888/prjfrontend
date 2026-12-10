@@ -13,9 +13,10 @@ function readMember() {
 
 export const currentMember = ref(readMember())
 
-export function signIn({ name, account }) {
-  const member = { name, email: account }
+export function signIn({ name, account, accessToken }) {
+  const member = { name, email: account}
   sessionStorage.setItem(key, JSON.stringify(member))
+  sessionStorage.setItem('accessToken', accessToken)
   currentMember.value = member
 }
 
@@ -23,6 +24,7 @@ export function useLogout() {
   const router = useRouter()
   return function logout() {
     sessionStorage.removeItem(key)
+    sessionStorage.removeItem('accessToken')
     currentMember.value = null
     return router.replace('/')
   }

@@ -49,6 +49,10 @@ export async function request(url, { method = 'GET', query, json, body } = {}) {
   }
 
   const init = { method, headers: { Accept: 'application/json' } }
+  const token = sessionStorage.getItem('accessToken')
+  if (token && url.startsWith('/api/UsersJwt/') && url !== '/api/UsersJwt/login') {
+    init.headers.Authorization = `Bearer ${token}`
+  }
   if (json !== undefined) {
     init.headers['Content-Type'] = 'application/json'
     init.body = JSON.stringify(json)

@@ -2,14 +2,19 @@
 import { computed, ref, watch } from 'vue'
 import { signIn } from '@/composables/useAuth'
 import { X } from 'lucide-vue-next'
+import { login, register, forgotPassword, verifyGoogleCredential } from '../../api/auth.js'
+import { ApiError } from '../../api/http.js'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
-import GoogleIcon from './GoogleIcon.vue'
+
+
 
 const props = defineProps({ tab: { type: [String, null], required: true }, showErrors: Boolean }) // tab: 'login' | 'register' | 'forgot-password' | null
 const emit = defineEmits(['changeTab'])
 const dialog = ref(null)
 const firstField = ref(null)
+const googleButton = ref(null)
+let googleInitialized = false
 const email = ref('')
 const status = ref('')
 const submitting = ref(false)
@@ -42,50 +47,87 @@ async function submit(event) {
   const isLogin = props.tab === 'login'
   const isForgotPassword = props.tab === 'forgot-password'
 
-  let url = '/api/Users'
-  if (isLogin) url = '/api/Users/login'
-  if (isForgotPassword) url = '/api/UserPwReset/forgot-password'
-
-  const data = isForgotPassword
-  ? { email: email.value.trim() }
-  : Object.fromEntries(new FormData(event.currentTarget))
-
   status.value = '送出中…'
   submitting.value = true
 
   try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
-
-    // 後端回傳 404、400 等狀態時，fetch 仍會正常回傳 response。
-    if (!response.ok) {
-      status.value = isLogin && response.status === 404
-        ? '帳號或密碼錯誤'
-        : `送出失敗（HTTP ${response.status}）`
+    if (isForgotPassword) {
+      status.value = await forgotPassword(email.value.trim())
       return
     }
 
+    const data = Object.fromEntries(new FormData(event.currentTarget))
+
     if (isLogin) {
-      const member = await response.json()
+      const member = await login(data)
       signIn(member)
       emit('changeTab', null)
-      } else {
-        status.value = await response.text() // 會員註冊成功
-      }
-    } catch {
-      status.value = '請求失敗，請確認後端已啟動，並檢查 Network 面板。'
-    }finally {
+    } else {
+      status.value = await register(data)
+    }
+  } catch (error) {
+    status.value = isLogin && error instanceof ApiError && error.status === 404
+      ? '帳號或密碼錯誤'
+      : error.message
+  } finally {
     submitting.value = false
   }
 }
 
 
-function startGoogleLogin() {
-  status.value = 'Google 登入服務尚未串接。'
-}
+
+  watch(googleButton, (element, _, onCleanup) => {
+  if (!element) return
+
+  function renderGoogleButton() {
+    const googleId = window.google?.accounts?.id
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+
+    if (!googleId || !clientId) {
+      status.value = '無法載入 Google 登入，請確認網路與用戶端 ID 設定。'
+      return
+    }
+
+    if (!googleInitialized) {
+      googleId.initialize({
+        client_id: clientId,
+        callback: async (response) => {
+        if (!response.credential) {
+          status.value = '未收到 Google 身分憑證'
+          return
+        }
+
+    status.value = '正在驗證 Google 身分…'
+
+    try {
+      const member = await verifyGoogleCredential(response.credential)
+      signIn(member)
+      emit('changeTab', null)
+      } catch (error) {
+      status.value = error instanceof ApiError && error.status === 401
+        ? 'Google 身分憑證無效或已過期，請重新選擇帳號。'
+        : error.message
+    }
+  },
+})
+      googleInitialized = true
+    }
+
+    googleId.renderButton(element, {
+      theme: 'outline',
+      size: 'large',
+      text: 'continue_with',
+    })
+  }
+
+  if (window.google?.accounts?.id || document.readyState === 'complete') {
+    renderGoogleButton()
+  } else {
+    window.addEventListener('load', renderGoogleButton, { once: true })
+    onCleanup(() => window.removeEventListener('load', renderGoogleButton))
+  }
+}, { flush: 'post' })
+
 </script>
 
 <template>
@@ -187,9 +229,7 @@ function startGoogleLogin() {
         <div class="flex items-center gap-3 my-5 text-xs text-gray-500">
           <span class="flex-1 h-px bg-gray-200"></span>或<span class="flex-1 h-px bg-gray-200"></span>
         </div>
-        <button type="button" class="w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-gray-300 hover:bg-brand-gray text-sm font-semibold transition-colors" @click="startGoogleLogin">
-          <GoogleIcon />使用 Google 帳號{{ tab === 'login' ? '登入' : '註冊' }}
-        </button>
+        <div ref="googleButton" class="flex justify-center"></div>
       </template>
     </div>
   </dialog>
