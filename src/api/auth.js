@@ -2,34 +2,36 @@
 
 import { request } from './http.js'
 
+const usersApi = '/api/UsersJwt'
+
 export function login(data) {
-  return request('/api/Users/login', { method: 'POST', json: data })
+  return request(`${usersApi}/login`, { method: 'POST', json: data })
 }
 
 export function register(data) {
-  return request('/api/Users', { method: 'POST', json: data })
+  return request(usersApi, { method: 'POST', json: data })
 }
 
-export function getProfile(id) {
-  return request(`/api/Users/${id}`, { method: 'GET' })
+export function getProfile() {
+  return request(`${usersApi}/me`, { method: 'GET' })
 }
 
-export function updateProfile(id, data) {
-  return request(`/api/Users/${id}`, {
+export function updateProfile(data) {
+  return request(`${usersApi}/Edit`, {
     method: 'PUT',
     json: data,
   })
 }
 
 export function forgotPassword(email) {
-  return request('/api/UserPwReset/forgot-password', {
+  return request(`api/UserPwReset/forgot-password`, {
     method: 'POST',
     json: { email },
   })
 }
 
 export function resetPassword(data) {
-  return request('/api/UserPwReset/reset-password', {
+  return request(`api/UserPwReset/reset-password`, {
     method: 'POST',
     json: data,
   })

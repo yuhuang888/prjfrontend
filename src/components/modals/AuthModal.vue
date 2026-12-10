@@ -45,14 +45,6 @@ async function submit(event) {
   const isLogin = props.tab === 'login'
   const isForgotPassword = props.tab === 'forgot-password'
 
-  let url = '/api/Users'
-  if (isLogin) url = '/api/Users/login'
-  if (isForgotPassword) url = '/api/UserPwReset/forgot-password'
-
-  const data = isForgotPassword
-  ? { email: email.value.trim() }
-  : Object.fromEntries(new FormData(event.currentTarget))
-
   status.value = '送出中…'
   submitting.value = true
 

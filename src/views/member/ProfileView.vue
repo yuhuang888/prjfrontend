@@ -1,15 +1,35 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { Pencil } from 'lucide-vue-next'
 import SectionCard from '@/components/common/SectionCard.vue'
 import { formatDate, formatPhone } from '@/utils/format'
 import { usePreview } from '@/composables/usePreview'
-import { updateProfile } from '../../api/auth.js'
+import { getProfile, updateProfile } from '../../api/auth.js'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 // 之後：GET /api/me、PUT /api/me（只能改姓名、手機、地址）。版面預覽：?state=edit 編輯中
 const { state } = usePreview()
 const editing = computed(() => state.value === 'edit')
-const memberId = ref(null)
+const me = ref(null)
+const loading = ref(true)
+const loadError = ref('')
+
+async function loadProfile() {
+  loading.value = true
+  loadError.value = ''
+
+  try {
+    me.value = await getProfile()
+  } catch (error) {
+    loadError.value = error.message || '無法載入會員資料'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadProfile)
 const rows = computed(() => {
   const member = me.value
   if (!member) return []
@@ -19,7 +39,7 @@ const rows = computed(() => {
     ['登入方式', member.authProvider ?? '—', ''],
     ['姓名', member.name, ''],
     ['手機', member.phone ? formatPhone(member.phone) : '—', ''],
-    ['身分證字號', member.identityNumberMasked ?? '—', '為了保護個資，只顯示部分號碼'],
+    ['身分證字號', member.identityNumber?.replace(/.(?=.{3})/g, '＊') || '—', '僅顯示末三碼'],
     ['地址', member.address ?? '—', ''],
     ['加入日期', member.createdAt ? formatDate(member.createdAt) : '—', ''],
   ]
@@ -29,12 +49,14 @@ async function saveProfile(event) {
   const form = new FormData(event.currentTarget)
 
   try {
-    await updateProfile(me.value.id, {
+    await updateProfile({
       name: form.get('name').trim(),
       phone: form.get('phone').trim(),
       address: form.get('address').trim(),
     })
     window.alert('會員資料修改成功')
+    await loadProfile()
+    await router.replace('/member/profile')
   } catch (error) {
     window.alert(error.message || '會員資料修改失敗')
   }
@@ -47,7 +69,9 @@ async function saveProfile(event) {
     <template #action>
       <RouterLink v-if="!editing" to="/member/profile?state=edit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 hover:border-brand-black text-sm font-semibold self-start"><Pencil class="w-4 h-4" />編輯資料</RouterLink>
     </template>
-    <form v-if="editing" class="space-y-5 max-w-xl" novalidate @submit.prevent="saveProfile">
+    <p v-if="loading" role="status">正在載入會員資料…</p>
+    <p v-else-if="loadError || !me" role="alert">{{ loadError || '無法載入會員資料' }}</p>
+    <form v-else-if="editing" class="space-y-5 max-w-xl" novalidate @submit.prevent="saveProfile">
       <div><label for="pf-name" class="form-label">姓名 <span class="text-brand-accent">*</span></label><input name="name" id="pf-name" type="text" maxlength="50" :value="me.name" class="form-input" /></div>
       <div><label for="pf-phone" class="form-label">手機 <span class="text-brand-accent">*</span></label><input name="phone" id="pf-phone" type="tel" :value="me.phone" class="form-input" /><p class="form-hint">09 開頭的 10 碼數字</p></div>
       <div><label for="pf-address" class="form-label">地址 <span class="text-brand-accent">*</span></label><input name="address" id="pf-address" type="text" maxlength="100" :value="me.address" class="form-input" /></div>
