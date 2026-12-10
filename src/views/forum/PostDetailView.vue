@@ -274,7 +274,9 @@ watch(() => props.id, async () => {
               <p class="text-base font-bold leading-snug">{{ post.carName }}</p>
               <div class="flex items-end justify-between gap-2 mt-4">
                 <div><p class="text-[11px] text-gray-400">售價</p><p class="text-xl font-bold">{{ post.carPrice != null ? formatPrice(post.carPrice) : '—' }}</p></div>
-                <RouterLink :to="`/cars/${post.carId}`" class="bg-brand-black hover:bg-brand-accent text-white text-xs font-semibold px-4 py-2.5 rounded-full inline-flex items-center gap-1.5">查看車輛<ChevronRight class="w-4 h-4" /></RouterLink>
+                <!-- 車輛詳情頁只提供上架中的車輛，其他狀態不連結 -->
+                <RouterLink v-if="post.carStatus === '上架中'" :to="`/cars/${post.carId}`" class="bg-brand-black hover:bg-brand-accent text-white text-xs font-semibold px-4 py-2.5 rounded-full inline-flex items-center gap-1.5">查看車輛<ChevronRight class="w-4 h-4" /></RouterLink>
+                <span v-else class="bg-gray-100 text-gray-400 text-xs font-semibold px-4 py-2.5 rounded-full cursor-not-allowed">車輛已下架</span>
               </div>
             </div>
           </div>
