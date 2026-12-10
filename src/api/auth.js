@@ -8,6 +8,13 @@ export function login(data) {
   return request(`${usersApi}/login`, { method: 'POST', json: data })
 }
 
+export function verifyGoogleCredential(credential) {
+  return request(`${usersApi}/google`, {
+    method: 'POST',
+    json: { credential },
+  })
+}
+
 export function register(data) {
   return request(usersApi, { method: 'POST', json: data })
 }
