@@ -2,17 +2,36 @@ import { computed } from 'vue'
 import { currentMember } from './useAuth'
 
 // 論壇使用的目前會員 Id
-// 發文、留言、編輯、刪除時帶給後端，並用來判斷文章與留言是否為本人所有；未登入時為 null。
+// 取自登入時取得的 JWT（sessionStorage 的 accessToken）中的 Uid，未登入時為 null。
+// 用於畫面判斷文章與留言是否為本人所有；實際權限由後端驗證 JWT 後判斷。
 
-// 【假資料】
-// 登入 API 目前只回傳姓名與帳號，沒有會員 Id。
-// 登入狀態下以固定的會員 Id 代表目前會員，需為資料庫 Users 資料表中存在的 Id。
-const FAKE_USER_ID = 1
-const userId = computed(() => (currentMember.value ? FAKE_USER_ID : null))
+const TOKEN_KEY = 'accessToken'
 
-// 【正式版】
-// 會員 Id 取自登入後保存的會員資料（currentMember.id），需登入 API 回傳會員 Id。
-// const userId = computed(() => currentMember.value?.id ?? null)
+/** 目前登入的 JWT，未登入時為 null */
+export function getAccessToken() {
+  return sessionStorage.getItem(TOKEN_KEY)
+}
+
+// 讀取 JWT 內容（payload）中的 Uid；格式不正確時回傳 null
+function readUserId(token) {
+  try {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const json = decodeURIComponent(
+      [...atob(base64)].map((c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join(''),
+    )
+    const id = Number(JSON.parse(json).Uid)
+    return Number.isInteger(id) && id > 0 ? id : null
+  } catch {
+    return null
+  }
+}
+
+// 登入、登出時 currentMember 會更新，此時重新讀取 JWT
+const userId = computed(() => {
+  if (!currentMember.value) return null
+  const token = getAccessToken()
+  return token ? readUserId(token) : null
+})
 
 export function useCurrentUser() {
   return {

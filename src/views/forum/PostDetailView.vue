@@ -97,7 +97,7 @@ async function submitNewComment(content) {
   posting.value = true
   postingError.value = ''
   try {
-    const commentId = await createComment(post.value.id, { userId: currentUserId.value, content })
+    const commentId = await createComment(post.value.id, { content })
     newCommentForm.value?.reset()
     await reloadAndScrollTo(commentId)
   } catch (e) {
@@ -113,7 +113,7 @@ async function submitReply(target, content) {
   try {
     // 只有兩層：回覆「回覆」時，後端會把它掛到第一層留言底下，所以開頭加上 @名字 標示在回覆誰
     const text = target.parentId != null ? `@${target.authorName} ${content}` : content
-    const commentId = await createComment(post.value.id, { userId: currentUserId.value, content: text, parentId: target.id })
+    const commentId = await createComment(post.value.id, { content: text, parentId: target.id })
     cancelForm()
     await reloadAndScrollTo(commentId)
   } catch (e) {
@@ -127,7 +127,7 @@ async function submitEdit(target, content) {
   formBusy.value = true
   formError.value = ''
   try {
-    await updateComment(post.value.id, target.id, { userId: currentUserId.value, content })
+    await updateComment(post.value.id, target.id, { content })
     cancelForm()
     await load({ silent: true })
   } catch (e) {
@@ -152,7 +152,7 @@ async function doDeleteComment() {
   deleting.value = true
   deleteError.value = ''
   try {
-    await deleteComment(post.value.id, deletingComment.value.id, currentUserId.value)
+    await deleteComment(post.value.id, deletingComment.value.id)
     deletingComment.value = null
     cancelForm()
     await load({ silent: true })
@@ -167,7 +167,7 @@ async function doDeletePost() {
   deleting.value = true
   deleteError.value = ''
   try {
-    await deletePost(post.value.id, currentUserId.value)
+    await deletePost(post.value.id)
     confirmDeletePost.value = false
     router.replace('/forum')
   } catch (e) {

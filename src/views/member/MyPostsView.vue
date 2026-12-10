@@ -10,7 +10,7 @@ import { deletePost, getUserPosts } from '@/api/posts'
 import { formatDateTime } from '@/utils/format'
 import { useCurrentUser } from '@/composables/useCurrentUser'
 
-// GET /api/users/{userId}/posts；之後做 JWT 時可改成 GET /api/me/posts
+// GET /api/users/{userId}/posts，userId 為登入 JWT 中的會員 Id
 const PAGE_SIZE = 20
 const { userId } = useCurrentUser()
 
@@ -58,7 +58,7 @@ async function doDelete() {
   busy.value = true
   deleteError.value = ''
   try {
-    await deletePost(deleting.value.id, userId.value)
+    await deletePost(deleting.value.id)
     deleting.value = null
     await load()
   } catch (e) {

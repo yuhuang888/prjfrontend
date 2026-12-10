@@ -53,7 +53,8 @@ export async function request(url, { method = 'GET', query, json, body } = {}) {
 
   const init = { method, headers: { Accept: 'application/json' } }
   const token = sessionStorage.getItem('accessToken')
-  if (token && url.startsWith('/api/UsersJwt/') && url !== '/api/UsersJwt/login') {
+  // 論壇（/api/posts）的發文、留言等需登入，同樣附上 JWT
+  if (token && (url.startsWith('/api/UsersJwt/') || url.startsWith('/api/posts')) && url !== '/api/UsersJwt/login') {
     init.headers.Authorization = `Bearer ${token}`
   }
   if (json !== undefined) {

@@ -116,7 +116,7 @@ async function submit() {
   saving.value = true
   try {
     const f = form.value
-    const data = { userId: userId.value, carId: f.carId, title: f.title.trim(), content: f.content, category: f.category }
+    const data = { carId: f.carId, title: f.title.trim(), content: f.content, category: f.category }
     let postId
     if (isEdit.value) {
       await updatePost(post.value.id, data)

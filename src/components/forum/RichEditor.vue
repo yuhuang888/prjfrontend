@@ -2,6 +2,7 @@
 // 文章內文編輯器（CKEditor 5）
 // 圖片上傳用 CKEditor 內建的 SimpleUploadAdapter：
 //   POST /api/posts/images，表單欄位 upload；成功回 { url }，失敗回 { error: { message } }（和後端約定好的格式）
+//   上傳需登入，請求標頭附上 JWT
 // 送出的 HTML 會在後端用 HtmlSanitizer 過濾，<img> 只保留本站 /uploads/ 的圖片
 import { computed, shallowRef } from 'vue'
 import { Ckeditor } from '@ckeditor/ckeditor5-vue'
@@ -12,6 +13,7 @@ import {
 import coreTranslations from 'ckeditor5/translations/zh.js'
 import 'ckeditor5/ckeditor5.css'
 import { POST_IMAGE_UPLOAD_URL } from '@/api/posts'
+import { getAccessToken } from '@/composables/useCurrentUser'
 import { CONTENT_MAX_LENGTH } from '@/constants'
 
 const model = defineModel({ type: String, default: '' })
@@ -38,7 +40,10 @@ const config = {
     upload: { types: ['jpeg', 'png', 'webp'] },
   },
   table: { contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'] },
-  simpleUpload: { uploadUrl: POST_IMAGE_UPLOAD_URL },
+  simpleUpload: {
+    uploadUrl: POST_IMAGE_UPLOAD_URL,
+    headers: { Authorization: `Bearer ${getAccessToken() ?? ''}` },
+  },
   placeholder: '分享你的經驗：車況、保養紀錄、開車心得……可以插入照片。',
 }
 
