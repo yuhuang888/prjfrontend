@@ -121,7 +121,7 @@
  * @property {string} carName            「品牌 車型」
  * @property {string | null} carImageUrl 車輛主圖
  * @property {number} carPrice           售價
- * @property {string} carStatus          車輛狀態（見 CAR_STATUS）
+ * @property {string} carStatus          車輛狀態：上架中／付款中／已保留／已售出
  * @property {CommentItem[]} comments    第一層留言，回覆放在各留言的 replies
  */
 

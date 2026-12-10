@@ -54,7 +54,8 @@ async function loadSameCar(carId) {
 
 const isAuthor = computed(() => !!post.value && post.value.authorId === currentUserId.value)
 const commentCount = computed(() => post.value?.comments.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0) ?? 0)
-const carStatus = computed(() => CAR_STATUS[post.value?.carStatus])
+// 車輛狀態為中文（上架中／付款中／已保留／已售出），依標籤對應 CAR_STATUS 的顯示樣式
+const carStatus = computed(() => Object.values(CAR_STATUS).find((s) => s.label === post.value?.carStatus))
 const avatarBg = (id) => ['bg-slate-700', 'bg-rose-800', 'bg-emerald-800', 'bg-indigo-800', 'bg-amber-800'][id % 5]
 const onlyOp = ref(false) // 只看發文者
 
@@ -267,7 +268,7 @@ watch(() => props.id, async () => {
               <img v-if="post.carImageUrl" :src="post.carImageUrl" alt="" class="w-full h-full object-cover" />
               <div v-else class="w-full h-full flex items-center justify-center text-gray-300"><CarFront class="w-12 h-12" /></div>
               <span class="absolute top-3 left-3 bg-black/80 text-white text-[11px] font-semibold px-3 py-1 rounded-full">這篇文章關聯的車輛</span>
-              <span v-if="carStatus && post.carStatus !== 'Available'" :class="carStatus.cls" class="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-1 rounded-full border">{{ carStatus.label }}</span>
+              <span v-if="carStatus && post.carStatus !== '上架中'" :class="carStatus.cls" class="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-1 rounded-full border">{{ carStatus.label }}</span>
             </div>
             <div class="p-5">
               <p class="text-base font-bold leading-snug">{{ post.carName }}</p>
