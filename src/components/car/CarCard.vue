@@ -8,8 +8,11 @@ import { formatDisplacement, formatMileageWan, formatPrice, primaryImage, carTit
 const props = defineProps({
   car: { type: Object, required: true },
   favorited: Boolean,
+  favoriteDisabled: Boolean,
   openInNewTab: Boolean,
 })
+
+const emit = defineEmits(['toggle-favorite'])
 const branch = computed(() => props.car.branch ?? branchById(props.car.branchId) ?? { name: '未提供分店' })
 const specs = computed(() => [
   props.car.displacement ? formatDisplacement(props.car.displacement) : '電動',
@@ -37,6 +40,9 @@ const specs = computed(() => [
           :aria-label="favorited ? '取消收藏' : '加入收藏'"
           :class="favorited ? 'bg-brand-accent text-white' : 'bg-white/95 text-brand-black hover:text-brand-accent'"
           class="absolute top-3 right-3 w-9 h-9 rounded-full shadow-sm flex items-center justify-center transition-colors"
+          :disabled="favoriteDisabled"
+          :aria-pressed="favorited"
+          @click="emit('toggle-favorite', car.id)"
         >
           <Heart :class="favorited && 'fill-current'" class="w-4 h-4" />
         </button>
