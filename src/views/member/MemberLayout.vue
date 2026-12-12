@@ -3,7 +3,7 @@ import { computed, provide } from 'vue'
 import { useRoute } from 'vue-router'
 import { UserRound, Heart, CalendarCheck, HandCoins, Car, Receipt, NotebookPen, LogOut } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import { myPosts, offers, orders, reservations, tradeIns } from '@/mock'
+import { myPosts, offers, orders, tradeIns } from '@/mock'
 import { currentMember, useLogout } from '@/composables/useAuth'
 import { useFavoriteList } from '@/composables/useFavoriteList'
 
@@ -40,7 +40,7 @@ const tabs = computed(() => [
     icon: Heart,
     count: loading.value || errorMessage.value ? undefined : list.value.length,
   },
-  { to: '/member/reservations', label: '預約紀錄', icon: CalendarCheck, count: reservations.length },
+  { to: '/member/reservations', label: '預約紀錄', icon: CalendarCheck },
   { to: '/member/offers', label: '議價紀錄', icon: HandCoins, count: offers.length },
   { to: '/member/trade-ins', label: '賣車申請', icon: Car, count: tradeIns.length },
   { to: '/member/orders', label: '我的訂單', icon: Receipt, count: orders.length },

@@ -14,6 +14,7 @@ const route = useRoute()
 const router = useRouter()
 const { modal, state } = usePreview()
 const car = computed(() => carById(Number(route.params.id) || 1))
+const carId = computed(() => Number(route.params.id) || null)
 const showErrors = computed(() => state.value === 'error')
 const authTab = computed(() => {
   const current = modal.value
@@ -32,7 +33,7 @@ function changeAuthTab(tab) {
 <template>
   <AuthModal :tab="authTab" :show-errors="showErrors" @change-tab="changeAuthTab" />
   <CompleteProfileModal :open="modal === 'complete'" />
-  <BookingModal :open="modal === 'booking' || modal === 'booking-pick'" :car="modal === 'booking' ? car : null" :show-errors="showErrors" />
+  <BookingModal :open="modal === 'booking' || modal === 'booking-pick'" :car-id="modal === 'booking' ? carId : null" />
   <OfferModal :open="modal === 'offer'" :car="car" :show-errors="showErrors" />
   <DepositModal :open="modal === 'deposit'" :car="car" />
 </template>
