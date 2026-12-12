@@ -1,16 +1,9 @@
 import { computed } from 'vue'
-import { currentMember } from './useAuth'
+import { currentMember, getAccessToken } from './useAuth'
 
 // 論壇使用的目前會員 Id
-// 取自登入時取得的 JWT（sessionStorage 的 accessToken）中的 Uid，未登入時為 null。
+// 取自登入時取得的 JWT（由 useAuth 的 getAccessToken 讀取）中的 Uid，未登入時為 null。
 // 用於畫面判斷文章與留言是否為本人所有；實際權限由後端驗證 JWT 後判斷。
-
-const TOKEN_KEY = 'accessToken'
-
-/** 目前登入的 JWT，未登入時為 null */
-export function getAccessToken() {
-  return sessionStorage.getItem(TOKEN_KEY)
-}
 
 // 讀取 JWT 內容（payload）中的 Uid；格式不正確時回傳 null
 function readUserId(token) {

@@ -9,6 +9,7 @@ import CategoryPill from '@/components/forum/CategoryPill.vue'
 import { deletePost, getUserPosts } from '@/api/posts'
 import { formatDateTime } from '@/utils/format'
 import { useCurrentUser } from '@/composables/useCurrentUser'
+import { setMyPostCount } from '@/composables/useMyPostCount'
 
 // GET /api/users/{userId}/posts，userId 為登入 JWT 中的會員 Id
 const PAGE_SIZE = 20
@@ -33,6 +34,7 @@ async function load() {
     const result = await getUserPosts(userId.value, { page: page.value, pageSize: PAGE_SIZE })
     posts.value = result.items
     totalCount.value = result.totalCount
+    setMyPostCount(result.totalCount) // 同步會員中心選單的篇數
     // 刪掉最後一頁唯一的一篇時，回到上一頁
     if (!result.items.length && page.value > 1) {
       page.value -= 1

@@ -13,7 +13,7 @@ import {
 import coreTranslations from 'ckeditor5/translations/zh.js'
 import 'ckeditor5/ckeditor5.css'
 import { POST_IMAGE_UPLOAD_URL } from '@/api/posts'
-import { getAccessToken } from '@/composables/useCurrentUser'
+import { getAccessToken } from '@/composables/useAuth'
 import { CONTENT_MAX_LENGTH } from '@/constants'
 
 const model = defineModel({ type: String, default: '' })
