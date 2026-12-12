@@ -1,16 +1,16 @@
 <script setup>
 import { onMounted, ref } from 'vue'
+import { currentMember } from '@/composables/useAuth'
+import { useFavorites } from '@/composables/useFavorites'
 import { ArrowRight, Award, CarFront, MessageSquare } from 'lucide-vue-next'
 import CarCard from '@/components/car/CarCard.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
-import { favorites, photo } from '@/mock'
+import { photo } from '@/mock'
 import { getCarCards, normalizeCar } from '@/api/cars'
 import { getPosts } from '@/api/posts'
 import { CATEGORY_LABEL } from '@/constants'
 import { formatDate } from '@/utils/format'
-import { usePreview } from '@/composables/usePreview'
 
-const { isLoggedIn } = usePreview()
 const latestCars = ref([])
 const availableCount = ref(0)
 const carsLoading = ref(true)
@@ -36,7 +36,14 @@ onMounted(async () => {
     latestPosts.value = [] // 載入失敗就不顯示，不影響首頁其他區塊
   }
 })
-const isFav = (id) => isLoggedIn.value && favorites.some((f) => f.carId === id)
+const {
+  favoriteIds,
+  pendingIds,
+  favoritesReady,
+  favoriteError,
+  toggleFavorite,
+} = useFavorites()
+
 const stats = [
   ['3', ' 家', '台北、台中、高雄分店', '預約時間到店賞車'],
   ['5', '%', '線上付訂訂金', '付款後車輛為你保留'],
@@ -83,10 +90,21 @@ const stats = [
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <p v-if="favoriteError" role="alert" class="mb-3 text-sm text-red-600">
+            {{ favoriteError }}
+          </p>
           <p v-if="carsLoading" class="col-span-full py-12 text-center text-gray-500">載入最新上架車輛中…</p>
           <AlertBox v-else-if="carsError" class="col-span-full">{{ carsError }}</AlertBox>
           <template v-else-if="latestCars.length">
-            <CarCard v-for="car in latestCars" :key="car.id" :car="car" :favorited="isFav(car.id)" :open-in-new-tab="true" />
+            <CarCard
+              v-for="car in latestCars"
+              :key="car.id"
+              :car="car"
+              :favorited="favoriteIds.has(car.id)"
+              :favorite-disabled="!!currentMember && (!favoritesReady || pendingIds.has(car.id))"
+              :open-in-new-tab="true"
+              @toggle-favorite="toggleFavorite"
+            />
           </template>
           <p v-else class="col-span-full py-12 text-center text-gray-500">目前沒有上架車輛。</p>
         </div>

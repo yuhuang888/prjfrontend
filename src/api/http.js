@@ -1,6 +1,7 @@
 // 呼叫後端 API 的共用函式
 // 開發時網址開頭是 /api，由 vite.config.js 的 proxy 轉給後端
 // 後端錯誤統一回傳 Problem Details：{ title, status, detail, errors? }
+import { getAccessToken } from '@/composables/useAuth'
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -13,6 +14,7 @@ export class ApiError extends Error {
 function errorMessage(status, body) {
   if (body && typeof body === 'object') {
     if (body.detail) return body.detail
+    if (body.message) return body.message
     // [ApiController] 的模型驗證錯誤：{ errors: { Title: ['…'] } }，取第一則
     const first = body.errors && Object.values(body.errors).flat()[0]
     if (first) return first
@@ -52,9 +54,18 @@ export async function request(url, { method = 'GET', query, json, body } = {}) {
   }
 
   const init = { method, headers: { Accept: 'application/json' } }
-  const token = sessionStorage.getItem('accessToken')
-  // 論壇（/api/posts）的發文、留言等需登入，同樣附上 JWT
-  if (token && (url.startsWith('/api/UsersJwt/') || url.startsWith('/api/posts')) && url !== '/api/UsersJwt/login') {
+  const token = getAccessToken()
+  const path = url.split('?')[0]
+
+  // 需登入的 API：會員、收藏、預約、論壇（/api/posts）
+  const isMemberApi =
+    (path.startsWith('/api/UsersJwt/') && path !== '/api/UsersJwt/login') ||
+    path === '/api/UserFavorites' ||
+    path.startsWith('/api/UserFavorites/') ||
+    path.startsWith('/api/reservations') ||
+    path.startsWith('/api/posts')
+
+  if (token && isMemberApi) {
     init.headers.Authorization = `Bearer ${token}`
   }
   if (json !== undefined) {

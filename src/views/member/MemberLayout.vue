@@ -1,24 +1,51 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, provide } from 'vue'
 import { useRoute } from 'vue-router'
 import { UserRound, Heart, CalendarCheck, HandCoins, Car, Receipt, NotebookPen, LogOut } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import { favorites, myPosts, offers, orders, reservations, tradeIns } from '@/mock'
+import { myPosts, offers, orders, reservations, tradeIns } from '@/mock'
 import { currentMember, useLogout } from '@/composables/useAuth'
+import { useFavoriteList } from '@/composables/useFavoriteList'
 
 const logout = useLogout()
 
 const route = useRoute()
 const title = computed(() => route.meta.title ?? '會員中心')
-const tabs = [
+
+const {
+  list,
+  loading,
+  errorMessage,
+  actionError,
+  pendingIds,
+  loadFavorites,
+  removeFromFavorites,
+} = useFavoriteList()
+
+provide('memberFavorites', {
+  list,
+  loading,
+  errorMessage,
+  actionError,
+  pendingIds,
+  loadFavorites,
+  removeFromFavorites,
+})
+
+const tabs = computed(() => [
   { to: '/member/profile', label: '個人資料', icon: UserRound },
-  { to: '/member/favorites', label: '我的收藏', icon: Heart, count: favorites.length },
+  {
+    to: '/member/favorites',
+    label: '我的收藏',
+    icon: Heart,
+    count: loading.value || errorMessage.value ? undefined : list.value.length,
+  },
   { to: '/member/reservations', label: '預約紀錄', icon: CalendarCheck, count: reservations.length },
   { to: '/member/offers', label: '議價紀錄', icon: HandCoins, count: offers.length },
   { to: '/member/trade-ins', label: '賣車申請', icon: Car, count: tradeIns.length },
   { to: '/member/orders', label: '我的訂單', icon: Receipt, count: orders.length },
   { to: '/member/posts', label: '我的文章', icon: NotebookPen, count: myPosts.length },
-]
+])
 const isActive = (to) => route.path.startsWith(to)
 </script>
 

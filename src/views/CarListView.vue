@@ -1,16 +1,15 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { currentMember } from '@/composables/useAuth'
+import { useFavorites } from '@/composables/useFavorites'
 import { ChevronRight, ChevronDown, Filter, SlidersHorizontal, X, Car as CarIcon, RotateCcw } from 'lucide-vue-next'
 import CarCard from '@/components/car/CarCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
 import AppPagination from '@/components/common/AppPagination.vue'
-import { favorites } from '@/mock'
 import { getCarCards, normalizeCar } from '@/api/cars'
 import { CAR_SORTS, FUEL_LABEL, PRICE_PRESETS, TRANSMISSION_LABEL } from '@/constants'
-import { usePreview } from '@/composables/usePreview'
 
-const { isLoggedIn } = usePreview()
 const cars = ref([])
 const filterOptionsCars = ref([])
 const loading = ref(true)
@@ -58,7 +57,14 @@ const tags = computed(() => {
   if (selectedSeats.value) active.push({ type: 'seats', label: `座位數：${selectedSeats.value} 人座` })
   return active
 })
-const isFav = (id) => isLoggedIn.value && favorites.some((f) => f.carId === id)
+const {
+  favoriteIds,
+  pendingIds,
+  favoritesReady,
+  favoriteError,
+  toggleFavorite,
+} = useFavorites()
+
 const chip = (on) => (on ? 'bg-brand-black text-white' : 'bg-brand-gray text-gray-700 hover:bg-gray-200')
 
 const sortParams = {
@@ -251,11 +257,20 @@ onMounted(() => {
             <button type="button" @click="resetFilters" class="text-xs text-brand-accent hover:underline font-medium ml-auto">重設全部</button>
           </div>
         </div>
-
+        <p v-if="favoriteError" role="alert" class="mb-3 text-sm text-red-600">
+          {{ favoriteError }}
+        </p>
         <p v-if="loading" class="py-12 text-center text-sm text-gray-500">正在載入車輛資料…</p>
         <AlertBox v-else-if="error">{{ error }}</AlertBox>
         <div v-else-if="cars.length" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          <CarCard v-for="car in cars" :key="car.id" :car="car" :favorited="isFav(car.id)" />
+          <CarCard
+            v-for="car in cars"
+            :key="car.id"
+            :car="car"
+            :favorited="favoriteIds.has(car.id)"
+            :favorite-disabled="!!currentMember && (!favoritesReady || pendingIds.has(car.id))"
+            @toggle-favorite="toggleFavorite"
+          />
         </div>
         <div v-else class="bg-white rounded-2xl border border-gray-100 shadow-sm">
           <EmptyState :icon="CarIcon" title="找不到符合條件的車輛" description="放寬價格或其他條件試試看，或重設篩選瀏覽全部車輛。">

@@ -5,13 +5,15 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import SectionCard from '@/components/common/SectionCard.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import CategoryPill from '@/components/forum/CategoryPill.vue'
-import { branchById, favorites, reservations, offers } from '@/mock'
+import { branchById, reservations, offers } from '@/mock'
 import AlertBox from '@/components/common/AlertBox.vue'
 import { getCarDetail, normalizeCar } from '@/api/cars'
 import { getPosts } from '@/api/posts'
 import { CAR_STATUS, DEPOSIT_RATE, FUEL_LABEL, TRANSMISSION_LABEL } from '@/constants'
 import { carNo, carTitle, depositOf, formatDate, formatDateTime, formatDisplacement, formatPhone, formatPrice, formatPriceWan } from '@/utils/format'
 import { usePreview } from '@/composables/usePreview'
+
+import { useFavorites } from '@/composables/useFavorites'
 
 const props = defineProps({ id: { type: String, required: true } })
 const { isLoggedIn } = usePreview()
@@ -21,7 +23,21 @@ const loading = ref(true)
 const error = ref('')
 const branch = computed(() => car.value?.branch ?? branchById(car.value?.branchId) ?? { name: '未提供分店', address: '', phone: '' })
 const sellable = computed(() => car.value?.status === 'Available')
-const favorited = computed(() => isLoggedIn.value && favorites.some((f) => f.carId === car.value?.id))
+const {
+  favoriteIds,
+  pendingIds,
+  favoritesReady,
+  favoriteError,
+  toggleFavorite,
+} = useFavorites()
+
+const favorited = computed(() => {
+  if (!favoritesReady.value || !car.value) return null
+  return favoriteIds.value.has(car.value.id)
+})
+
+const savingFavorite = computed(() => pendingIds.value.has(car.value?.id))
+
 const myReservation = computed(() => (isLoggedIn.value ? reservations.find((r) => r.carId === car.value?.id) : undefined))
 const myOffer = computed(() => (isLoggedIn.value ? offers.find((o) => o.carId === car.value?.id) : undefined))
 
@@ -148,9 +164,29 @@ const specs = computed(() => [
               <Info class="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
               <span>這台車目前{{ CAR_STATUS[car.status].label }}，暫時無法預約、議價或付訂。可以先收藏，在會員中心查看最新狀態。</span>
             </div>
-            <button type="button" :class="favorited ? 'bg-red-50 border-red-200 text-brand-accent' : 'bg-white hover:bg-brand-gray border-gray-300'" class="w-full py-3 px-4 rounded-xl border font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
-              <Heart :class="favorited ? 'fill-current' : 'text-brand-accent'" class="w-4 h-4" />{{ favorited ? '已收藏' : '收藏這台車' }}
+            <button
+              type="button"
+              :disabled="savingFavorite || (isLoggedIn && favorited === null)"
+              :aria-pressed="favorited === true"
+              :class="favorited
+                ? 'bg-red-50 border-red-200 text-brand-accent'
+                : 'bg-white hover:bg-brand-gray border-gray-300'"
+              class="w-full py-3 px-4 rounded-xl border font-semibold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+              @click="toggleFavorite(car.id)"
+            >
+              <Heart
+                :class="favorited ? 'fill-current' : 'text-brand-accent'"
+                class="w-4 h-4"
+              />
+              <span v-if="savingFavorite">處理中…</span>
+              <span v-else-if="isLoggedIn && favorited === null">
+                {{ favoriteError ? '暫時無法操作收藏' : '讀取收藏狀態中…' }}
+              </span>
+              <span v-else>{{ favorited ? '已收藏 · 取消收藏' : '收藏這台車' }}</span>
             </button>
+            <p v-if="favoriteError" class="mt-2 text-sm text-red-600" role="alert">
+              {{ favoriteError }}
+            </p>
           </div>
         </div>
       </section>

@@ -31,14 +31,14 @@ export function updateProfile(data) {
 }
 
 export function forgotPassword(email) {
-  return request(`api/UserPwReset/forgot-password`, {
+  return request(`/api/UserPwReset/forgot-password`, {
     method: 'POST',
     json: { email },
   })
 }
 
 export function resetPassword(data) {
-  return request(`api/UserPwReset/reset-password`, {
+  return request(`/api/UserPwReset/reset-password`, {
     method: 'POST',
     json: data,
   })
