@@ -1,27 +1,31 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChevronDown } from 'lucide-vue-next'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ModalHeader from '@/components/common/ModalHeader.vue'
 import CarSummary from '@/components/car/CarSummary.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
 import { getCarCards, getCarDetail, normalizeCar } from '@/api/cars'
 import { createReservation } from '@/api/reservations'
-import { currentMember } from '@/composables/useAuth'
+import { currentMember, getAccessToken } from '@/composables/useAuth'
 import { carTitle } from '@/utils/format'
 
 const props = defineProps({ open: { type: Boolean, required: true }, carId: { type: Number, default: null } })
 const route = useRoute()
 const router = useRouter()
 const availableCars = ref([])
+const carSearch = ref('')
+const searchKeyword = ref('')
 const selectedCarId = ref('')
+const selectedCar = ref(null)
 const reservationDate = ref('')
 const loadingCars = ref(false)
+const searchingCars = ref(false)
 const submitting = ref(false)
 const error = ref('')
 const success = ref('')
-const selectedCar = computed(() => availableCars.value.find((car) => String(car.id) === selectedCarId.value) ?? null)
+let searchTimer
+let searchRequestId = 0
 const minDate = (() => {
   const now = new Date()
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
@@ -31,6 +35,10 @@ const minDate = (() => {
 watch(() => [props.open, props.carId], async ([open, carId]) => {
   if (!open) return
   selectedCarId.value = carId ? String(carId) : ''
+  selectedCar.value = null
+  carSearch.value = ''
+  searchKeyword.value = ''
+  availableCars.value = []
   reservationDate.value = ''
   error.value = ''
   success.value = ''
@@ -39,17 +47,9 @@ watch(() => [props.open, props.carId], async ([open, carId]) => {
     if (carId) {
       const car = normalizeCar(await getCarDetail(carId))
       availableCars.value = car.status === 'Available' ? [car] : []
-    } else {
-      const firstPage = await getCarCards({ page: 1, pageSize: 12 })
-      const cars = [...(firstPage.data ?? [])]
-      for (let page = 2; page <= Number(firstPage.totalPages); page += 1) {
-        const result = await getCarCards({ page, pageSize: Number(firstPage.pageSize) || 12 })
-        cars.push(...(result.data ?? []))
-      }
-      availableCars.value = cars.map(normalizeCar).filter((car) => car.status === 'Available')
+      selectedCar.value = availableCars.value[0] ?? null
     }
     if (carId && !availableCars.value.length) error.value = '這台車目前無法預約。'
-    if (!selectedCarId.value && availableCars.value.length === 1) selectedCarId.value = String(availableCars.value[0].id)
   } catch (cause) {
     error.value = cause.message || '載入可預約車輛失敗，請稍後再試。'
   } finally {
@@ -57,11 +57,58 @@ watch(() => [props.open, props.carId], async ([open, carId]) => {
   }
 }, { immediate: true })
 
+watch(searchKeyword, (keyword) => {
+  clearTimeout(searchTimer)
+  const requestId = ++searchRequestId
+
+  const trimmedKeyword = keyword.trim()
+  if (!trimmedKeyword) {
+    availableCars.value = []
+    searchingCars.value = false
+    return
+  }
+
+  selectedCarId.value = ''
+  selectedCar.value = null
+  searchingCars.value = true
+  searchTimer = setTimeout(async () => {
+    try {
+      const result = await getCarCards({ page: 1, keyword: trimmedKeyword })
+      if (requestId === searchRequestId) {
+        availableCars.value = (result.data ?? []).map(normalizeCar).filter((car) => car.status === 'Available')
+      }
+    } catch (cause) {
+      if (requestId === searchRequestId) {
+        availableCars.value = []
+        error.value = cause.message || '搜尋車輛失敗，請稍後再試。'
+      }
+    } finally {
+      if (requestId === searchRequestId) searchingCars.value = false
+    }
+  }, 300)
+})
+
+function selectCar(car) {
+  selectedCarId.value = String(car.id)
+  selectedCar.value = car
+  carSearch.value = carTitle(car)
+  searchKeyword.value = ''
+  availableCars.value = []
+  error.value = ''
+}
+
+function onCarSearchInput(event) {
+  carSearch.value = event.target.value
+  searchKeyword.value = event.target.value
+  selectedCarId.value = ''
+  selectedCar.value = null
+}
+
 async function submitReservation() {
   error.value = ''
   success.value = ''
 
-  if (!sessionStorage.getItem('accessToken')) {
+  if (!getAccessToken()) {
     error.value = '請先登入會員，再送出預約。'
     return
   }
@@ -104,14 +151,15 @@ function closeModal() {
       <CarSummary v-if="selectedCar" :car="selectedCar" />
       <div v-else-if="!carId">
         <label for="bk-car" class="form-label">想看的車 <span class="text-brand-accent">*</span></label>
-        <div class="relative">
-          <select id="bk-car" v-model="selectedCarId" class="form-input appearance-none pr-10 cursor-pointer" required :disabled="loadingCars">
-            <option value="">請選擇車輛</option>
-            <option v-for="c in availableCars" :key="c.id" :value="c.id">{{ carTitle(c) }}（{{ c.branch?.name ?? '分店未提供' }}）</option>
-          </select>
-          <ChevronDown class="w-4 h-4 text-gray-500 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input id="bk-car" :value="carSearch" type="search" autocomplete="off" required placeholder="輸入品牌或車款，例如 Honda、CR-V" class="form-input" @input="onCarSearchInput" />
+        <p class="form-hint">{{ searchingCars ? '正在搜尋車輛…' : '輸入品牌或車款後選擇結果' }}</p>
+        <div v-if="availableCars.length" class="mt-2 rounded-xl border border-gray-200 overflow-hidden">
+          <button v-for="car in availableCars" :key="car.id" type="button" class="w-full px-4 py-3 text-left border-b last:border-b-0 border-gray-100 hover:bg-brand-gray" @click="selectCar(car)">
+            <span class="block text-sm font-semibold">{{ carTitle(car) }}</span>
+            <span class="block text-xs text-gray-500 mt-0.5">{{ car.productionYear }} 年式 · {{ car.branch?.name ?? '分店未提供' }}</span>
+          </button>
         </div>
-        <p class="form-hint">{{ loadingCars ? '正在載入上架車輛…' : '只會列出目前上架中的車輛' }}</p>
+        <p v-else-if="carSearch.trim() && !searchingCars" class="mt-2 text-xs text-gray-500">找不到符合的上架車輛。</p>
       </div>
       <div>
         <label for="bk-date" class="form-label">希望的日期與時間 <span class="text-brand-accent">*</span></label>

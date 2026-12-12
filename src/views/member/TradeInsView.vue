@@ -1,10 +1,38 @@
 <script setup>
+import { onMounted, ref } from 'vue'
 import { Plus } from 'lucide-vue-next'
 import SectionCard from '@/components/common/SectionCard.vue'
-import StatusBadge from '@/components/common/StatusBadge.vue'
-import { tradeIns } from '@/mock'
+import AlertBox from '@/components/common/AlertBox.vue'
+import { getMyTradeIns } from '@/api/tradeIns'
 import { formatDateTime, formatMileageWan, formatPriceWan } from '@/utils/format'
-// 之後：GET /api/me/trade-ins
+
+const tradeIns = ref([])
+const loading = ref(true)
+const error = ref('')
+
+onMounted(async () => {
+  try {
+    const result = await getMyTradeIns()
+    tradeIns.value = Array.isArray(result) ? result : result?.data ?? []
+  } catch (cause) {
+    error.value = cause.message || '載入賣車申請失敗，請稍後再試。'
+  } finally {
+    loading.value = false
+  }
+})
+
+function statusClass(status) {
+  if (status === '已完成' || status === 'Accepted' || status === 'Approved') return 'bg-emerald-50 text-emerald-700 border-emerald-100'
+  if (status === '已拒絕' || status === 'Rejected') return 'bg-red-50 text-red-700 border-red-100'
+  if (status === 'Cancelled' || status === '已取消') return 'bg-gray-100 text-gray-600 border-gray-200'
+  return 'bg-amber-50 text-amber-700 border-amber-100'
+}
+
+function imageUrl(url) {
+  if (!url) return ''
+  if (/^https?:\/\//i.test(url)) return url
+  return url.startsWith('/') ? url : `/${url}`
+}
 </script>
 
 <template>
@@ -12,14 +40,19 @@ import { formatDateTime, formatMileageWan, formatPriceWan } from '@/utils/format
     <template #action>
       <RouterLink to="/member/trade-ins/new" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white text-sm font-semibold self-start"><Plus class="w-4 h-4" />新增賣車申請</RouterLink>
     </template>
-    <div class="divide-y divide-gray-100">
+    <div v-if="loading" class="py-8 text-sm text-gray-500">正在載入賣車申請…</div>
+    <AlertBox v-else-if="error">{{ error }}</AlertBox>
+    <p v-else-if="!tradeIns.length" class="py-8 text-sm text-gray-500">目前沒有賣車申請。</p>
+    <div v-else class="divide-y divide-gray-100">
       <div v-for="t in tradeIns" :key="t.id" class="py-5 first:pt-0 last:pb-0 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
         <div class="md:col-span-5 flex items-center gap-4">
-          <div class="grid grid-cols-2 gap-1 w-28 shrink-0"><img v-for="u in t.imageUrls.slice(0, 4)" :key="u" :src="u" alt="" class="w-full h-9 object-cover rounded-md bg-gray-100" /></div>
+          <div class="grid grid-cols-2 gap-1 w-28 shrink-0">
+            <img v-for="(u, index) in (t.imageUrls ?? []).slice(0, 4)" :key="`${u}-${index}`" :src="imageUrl(u)" alt="" class="w-full h-9 object-cover rounded-md bg-gray-100" />
+          </div>
           <div class="min-w-0">
             <p class="text-[11px] font-bold tracking-[0.16em] text-gray-400 uppercase">{{ t.brand }}</p>
             <p class="font-bold truncate">{{ t.model }}</p>
-            <p class="text-xs text-gray-500 mt-0.5">{{ t.imageUrls.length }} 張照片</p>
+            <p class="text-xs text-gray-500 mt-0.5">{{ (t.imageUrls ?? []).length }} 張照片</p>
           </div>
         </div>
         <div class="md:col-span-5 grid grid-cols-3 gap-3 text-sm">
@@ -28,7 +61,11 @@ import { formatDateTime, formatMileageWan, formatPriceWan } from '@/utils/format
           <div><p class="text-xs text-gray-400">期望價格</p><p class="font-bold">{{ formatPriceWan(t.expectedPrice) }}</p></div>
           <p class="col-span-3 text-xs text-gray-400">送出於 {{ formatDateTime(t.createdAt) }}</p>
         </div>
-        <div class="md:col-span-2 md:text-right"><StatusBadge /></div>
+        <div class="md:col-span-2 md:text-right">
+          <span :class="statusClass(t.status)" class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap">
+            {{ t.status || '審核中' }}
+          </span>
+        </div>
       </div>
     </div>
   </SectionCard>

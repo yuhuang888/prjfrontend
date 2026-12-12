@@ -15,7 +15,11 @@ export default defineConfig({
         changeOrigin: true,
         secure: false, // 本機開發憑證
       },
-      '/uploads': 'http://localhost:5054',
+      '/uploads': {
+        target: 'https://localhost:7075',
+        changeOrigin: true,
+        secure: false,
+      },
       '/images': 'http://localhost:5054',
     },
   },

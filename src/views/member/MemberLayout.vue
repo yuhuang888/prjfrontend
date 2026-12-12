@@ -3,10 +3,13 @@ import { computed, provide } from 'vue'
 import { useRoute } from 'vue-router'
 import { UserRound, Heart, CalendarCheck, HandCoins, Car, Receipt, NotebookPen, LogOut } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import { offers, orders, tradeIns } from '@/mock'
+import { onMounted, ref } from 'vue'
 import { currentMember, useLogout } from '@/composables/useAuth'
 import { useFavoriteList } from '@/composables/useFavoriteList'
 import { useMyPostCount } from '@/composables/useMyPostCount'
+import { getMyOffers } from '@/api/offers'
+import { getMyOrders } from '@/api/orders'
+import { getMyTradeIns } from '@/api/tradeIns'
 
 const logout = useLogout()
 
@@ -34,6 +37,39 @@ provide('memberFavorites', {
 })
 
 const { count: myPostCount } = useMyPostCount()
+const offerCount = ref(undefined)
+const orderCount = ref(undefined)
+const tradeInCount = ref(undefined)
+
+onMounted(async () => {
+  try {
+    const result = await getMyOffers()
+    const items = Array.isArray(result) ? result : result?.data
+    offerCount.value = Array.isArray(items) ? items.length : undefined
+  } catch {
+    offerCount.value = undefined
+  }
+})
+
+onMounted(async () => {
+  try {
+    const result = await getMyTradeIns()
+    const items = Array.isArray(result) ? result : result?.data
+    tradeInCount.value = Array.isArray(items) ? items.length : undefined
+  } catch {
+    tradeInCount.value = undefined
+  }
+})
+
+onMounted(async () => {
+  try {
+    const result = await getMyOrders()
+    const items = Array.isArray(result) ? result : result?.data
+    orderCount.value = Array.isArray(items) ? items.length : undefined
+  } catch {
+    orderCount.value = undefined
+  }
+})
 
 const tabs = computed(() => [
   { to: '/member/profile', label: '個人資料', icon: UserRound },
@@ -44,9 +80,9 @@ const tabs = computed(() => [
     count: loading.value || errorMessage.value ? undefined : list.value.length,
   },
   { to: '/member/reservations', label: '預約紀錄', icon: CalendarCheck },
-  { to: '/member/offers', label: '議價紀錄', icon: HandCoins, count: offers.length },
-  { to: '/member/trade-ins', label: '賣車申請', icon: Car, count: tradeIns.length },
-  { to: '/member/orders', label: '我的訂單', icon: Receipt, count: orders.length },
+  { to: '/member/offers', label: '議價紀錄', icon: HandCoins, count: offerCount.value },
+  { to: '/member/trade-ins', label: '賣車申請', icon: Car, count: tradeInCount.value },
+  { to: '/member/orders', label: '我的訂單', icon: Receipt, count: orderCount.value },
   { to: '/member/posts', label: '我的文章', icon: NotebookPen, count: myPostCount.value },
 ])
 const isActive = (to) => route.path.startsWith(to)

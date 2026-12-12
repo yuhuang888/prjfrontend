@@ -1,8 +1,8 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { currentMember } from '@/composables/useAuth'
 import { useFavorites } from '@/composables/useFavorites'
-import { ChevronRight, ChevronDown, Filter, SlidersHorizontal, X, Car as CarIcon, RotateCcw } from 'lucide-vue-next'
+import { ChevronRight, ChevronDown, Filter, SlidersHorizontal, Search, X, Car as CarIcon, RotateCcw } from 'lucide-vue-next'
 import CarCard from '@/components/car/CarCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
@@ -26,9 +26,12 @@ const selectedPricePreset = ref('')
 const selectedFuel = ref('')
 const selectedTransmission = ref('')
 const selectedSeats = ref('')
+const keywordInput = ref('')
+const keyword = ref('')
 const sort = ref('newest')
 const mobileFiltersOpen = ref(false)
 let latestRequestId = 0
+let keywordTimer
 
 const available = computed(() => filterOptionsCars.value.filter((car) => car.status === 'Available'))
 const brands = computed(() => [...new Set(available.value.map((car) => car.brand))].sort())
@@ -55,6 +58,7 @@ const tags = computed(() => {
   if (selectedFuel.value) active.push({ type: 'fuel', label: `燃料：${FUEL_LABEL[selectedFuel.value]}` })
   if (selectedTransmission.value) active.push({ type: 'transmission', label: `變速箱：${TRANSMISSION_LABEL[selectedTransmission.value]}` })
   if (selectedSeats.value) active.push({ type: 'seats', label: `座位數：${selectedSeats.value} 人座` })
+  if (keyword.value) active.push({ type: 'keyword', label: `關鍵字：${keyword.value}` })
   return active
 })
 const {
@@ -92,6 +96,7 @@ function buildQuery() {
     fuelType: selectedFuel.value ? FUEL_LABEL[selectedFuel.value] : undefined,
     transmission: selectedTransmission.value ? TRANSMISSION_LABEL[selectedTransmission.value] : undefined,
     seats: selectedSeats.value ? Number.parseInt(selectedSeats.value, 10) : undefined,
+    keyword: keyword.value || undefined,
     ...sortParams[sort.value],
   }
 }
@@ -150,6 +155,20 @@ function applyFilters() {
   fetchCars()
 }
 
+function applyKeyword(value = keywordInput.value) {
+  clearTimeout(keywordTimer)
+  const nextKeyword = value.trim()
+  if (nextKeyword !== keyword.value) {
+    keyword.value = nextKeyword
+    applyFilters()
+  }
+}
+
+watch(keywordInput, (value) => {
+  clearTimeout(keywordTimer)
+  keywordTimer = setTimeout(() => applyKeyword(value), 400)
+})
+
 function goToPage(nextPage) {
   page.value = nextPage
   fetchCars()
@@ -199,6 +218,10 @@ function removeFilter(filter) {
   if (filter.type === 'fuel') selectedFuel.value = ''
   if (filter.type === 'transmission') selectedTransmission.value = ''
   if (filter.type === 'seats') selectedSeats.value = ''
+  if (filter.type === 'keyword') {
+    keyword.value = ''
+    keywordInput.value = ''
+  }
   applyFilters()
 }
 
@@ -211,6 +234,8 @@ function resetFilters() {
   selectedFuel.value = ''
   selectedTransmission.value = ''
   selectedSeats.value = ''
+  keyword.value = ''
+  keywordInput.value = ''
   sort.value = 'newest'
   applyFilters()
 }
@@ -219,6 +244,8 @@ onMounted(() => {
   fetchCars()
   fetchFilterOptions()
 })
+
+onBeforeUnmount(() => clearTimeout(keywordTimer))
 </script>
 
 <template>
@@ -240,6 +267,11 @@ onMounted(() => {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 flex flex-col lg:flex-row items-start gap-8">
       <div class="w-full lg:w-3/4 order-2 lg:order-1">
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 mb-6">
+          <form class="relative mb-4" role="search" @submit.prevent="applyKeyword()">
+            <Search class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input v-model="keywordInput" type="search" maxlength="50" aria-label="搜尋車輛" placeholder="搜尋品牌、車款、顏色或車況，例如：Honda、CR-V" class="w-full bg-brand-gray border border-gray-200 text-sm rounded-xl pl-10 pr-12 py-3 focus:bg-white focus:outline-none focus:border-brand-black" />
+            <button v-if="keywordInput" type="button" aria-label="清除搜尋" @click="keywordInput = ''" class="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full hover:bg-gray-200 text-gray-400 flex items-center justify-center"><X class="w-4 h-4" /></button>
+          </form>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p class="flex items-center gap-2.5 text-sm sm:text-base text-gray-700"><span class="w-2.5 h-2.5 rounded-full bg-brand-accent"></span>共 <span class="text-xl font-bold text-brand-black mx-1">{{ totalCount }}</span> 輛車</p>
             <div class="flex items-center gap-2.5">

@@ -5,9 +5,10 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import SectionCard from '@/components/common/SectionCard.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import CategoryPill from '@/components/forum/CategoryPill.vue'
-import { branchById, reservations, offers } from '@/mock'
+import { branchById, reservations } from '@/mock'
 import AlertBox from '@/components/common/AlertBox.vue'
 import { getCarDetail, normalizeCar } from '@/api/cars'
+import { getMyOffers } from '@/api/offers'
 import { getPosts } from '@/api/posts'
 import { CAR_STATUS, DEPOSIT_RATE, FUEL_LABEL, TRANSMISSION_LABEL } from '@/constants'
 import { carNo, carTitle, depositOf, formatDate, formatDateTime, formatDisplacement, formatPhone, formatPrice, formatPriceWan } from '@/utils/format'
@@ -39,7 +40,21 @@ const favorited = computed(() => {
 const savingFavorite = computed(() => pendingIds.value.has(car.value?.id))
 
 const myReservation = computed(() => (isLoggedIn.value ? reservations.find((r) => r.carId === car.value?.id) : undefined))
-const myOffer = computed(() => (isLoggedIn.value ? offers.find((o) => o.carId === car.value?.id) : undefined))
+const myOffers = ref([])
+const myOffer = computed(() => (isLoggedIn.value ? myOffers.value.find((o) => Number(o.carId) === car.value?.id) : undefined))
+
+watch(() => isLoggedIn.value, async (loggedIn) => {
+  if (!loggedIn) {
+    myOffers.value = []
+    return
+  }
+  try {
+    const result = await getMyOffers()
+    myOffers.value = Array.isArray(result) ? result : result?.data ?? []
+  } catch {
+    myOffers.value = []
+  }
+}, { immediate: true })
 
 watch(() => props.id, async (id) => {
   loading.value = true
@@ -157,7 +172,7 @@ const specs = computed(() => [
               <div class="grid grid-cols-2 gap-3">
                 <button type="button" class="py-3 px-4 rounded-xl bg-brand-black hover:bg-gray-800 text-white font-semibold text-sm flex items-center justify-center gap-2"><CreditCard class="w-4 h-4" />線上付訂</button>
                 <RouterLink v-if="myOffer" to="/member/offers" class="py-3 px-4 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4" />議價審核中</RouterLink>
-                <button v-else type="button" class="py-3 px-4 rounded-xl bg-white hover:bg-brand-gray border border-gray-300 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4 text-brand-accent" />我要議價</button>
+                <RouterLink v-else :to="`/cars/${car.id}?modal=offer`" class="py-3 px-4 rounded-xl bg-white hover:bg-brand-gray border border-gray-300 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4 text-brand-accent" />我要議價</RouterLink>
               </div>
             </template>
             <div v-else class="p-4 rounded-xl bg-brand-gray border border-gray-200 text-sm text-gray-600 flex items-start gap-2.5">

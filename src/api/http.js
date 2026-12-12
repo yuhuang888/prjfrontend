@@ -63,6 +63,9 @@ export async function request(url, { method = 'GET', query, json, body } = {}) {
     path === '/api/UserFavorites' ||
     path.startsWith('/api/UserFavorites/') ||
     path.startsWith('/api/reservations') ||
+    path.startsWith('/api/offers') ||
+    path.startsWith('/api/orders') ||
+    path.startsWith('/api/tradeinrequests') ||
     path.startsWith('/api/posts')
 
   if (token && isMemberApi) {
