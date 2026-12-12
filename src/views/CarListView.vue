@@ -7,7 +7,7 @@ import CarCard from '@/components/car/CarCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
 import AppPagination from '@/components/common/AppPagination.vue'
-import { getCarCards, normalizeCar } from '@/api/cars'
+import { getCars, getCarCards, normalizeCar } from '@/api/cars'
 import { CAR_SORTS, FUEL_LABEL, PRICE_PRESETS, TRANSMISSION_LABEL } from '@/constants'
 
 const cars = ref([])
@@ -138,13 +138,8 @@ async function fetchCars() {
 
 async function fetchFilterOptions() {
   try {
-    const firstPage = await getCarCards({ page: 1, pageSize: 12 })
-    const allCars = (firstPage.data ?? []).map(normalizeCar)
-    for (let currentPage = 2; currentPage <= Number(firstPage.totalPages); currentPage += 1) {
-      const result = await getCarCards({ page: currentPage, pageSize: Number(firstPage.pageSize) || 12 })
-      allCars.push(...(result.data ?? []).map(normalizeCar))
-    }
-    filterOptionsCars.value = allCars
+    const cars = await getCars()
+    filterOptionsCars.value = (Array.isArray(cars) ? cars : []).map(normalizeCar)
   } catch (cause) {
     error.value = cause.message || '載入篩選選項失敗，請稍後再試。'
   }
