@@ -22,6 +22,8 @@ const { isLoggedIn } = usePreview()
 const car = ref(null)
 const loading = ref(true)
 const error = ref('')
+const activeImageIndex = ref(0)
+const imageViewerOpen = ref(false)
 const branch = computed(() => car.value?.branch ?? branchById(car.value?.branchId) ?? { name: '未提供分店', address: '', phone: '' })
 const sellable = computed(() => car.value?.status === 'Available')
 const {
@@ -60,6 +62,7 @@ watch(() => props.id, async (id) => {
   loading.value = true
   error.value = ''
   car.value = null
+  activeImageIndex.value = 0
   try {
     car.value = normalizeCar(await getCarDetail(id))
   } catch (cause) {
@@ -68,6 +71,20 @@ watch(() => props.id, async (id) => {
     loading.value = false
   }
 }, { immediate: true })
+
+function previousImage() {
+  if (!car.value?.images.length) return
+  activeImageIndex.value = (activeImageIndex.value - 1 + car.value.images.length) % car.value.images.length
+}
+
+function nextImage() {
+  if (!car.value?.images.length) return
+  activeImageIndex.value = (activeImageIndex.value + 1) % car.value.images.length
+}
+
+function selectImage(index) {
+  activeImageIndex.value = index
+}
 
 // 這台車的論壇討論：GET /api/posts?carId=&pageSize=5
 const related = ref([])
@@ -116,18 +133,18 @@ const specs = computed(() => [
         <!-- 照片：CarImages，主圖優先 -->
         <div class="lg:col-span-7 space-y-4">
           <div class="relative aspect-[16/10] rounded-2xl overflow-hidden bg-gray-100 border border-gray-200">
-            <img v-if="car.images.length" :src="car.images[0].imageUrl" :alt="carTitle(car)" class="w-full h-full object-cover cursor-zoom-in" />
+            <img v-if="car.images.length" :src="car.images[activeImageIndex].imageUrl" :alt="carTitle(car)" class="w-full h-full object-cover cursor-zoom-in" @click="imageViewerOpen = true" />
             <span v-else class="absolute inset-0 flex items-center justify-center text-sm text-gray-400">尚無車輛照片</span>
             <StatusBadge :status="car.status" class="absolute top-4 left-4 shadow-md" />
-            <button type="button" aria-label="放大檢視" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center"><Maximize2 class="w-4 h-4" /></button>
+            <button type="button" aria-label="放大檢視" @click="imageViewerOpen = true" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center"><Maximize2 class="w-4 h-4" /></button>
             <template v-if="car.images.length > 1">
-              <button type="button" aria-label="上一張" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black text-white flex items-center justify-center"><ChevronLeft class="w-5 h-5" /></button>
-              <button type="button" aria-label="下一張" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black text-white flex items-center justify-center"><ChevronRight class="w-5 h-5" /></button>
+              <button type="button" aria-label="上一張" @click="previousImage" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black text-white flex items-center justify-center"><ChevronLeft class="w-5 h-5" /></button>
+              <button type="button" aria-label="下一張" @click="nextImage" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black text-white flex items-center justify-center"><ChevronRight class="w-5 h-5" /></button>
             </template>
-            <span v-if="car.images.length" class="absolute bottom-3 right-4 text-xs font-mono font-semibold text-white bg-black/60 px-3 py-1.5 rounded-lg">1 / {{ car.images.length }}</span>
+            <span v-if="car.images.length" class="absolute bottom-3 right-4 text-xs font-mono font-semibold text-white bg-black/60 px-3 py-1.5 rounded-lg">{{ activeImageIndex + 1 }} / {{ car.images.length }}</span>
           </div>
           <div class="grid grid-cols-5 gap-2.5 sm:gap-3">
-            <button v-for="(img, i) in car.images" :key="i" type="button" :class="i === 0 ? 'border-brand-accent ring-2 ring-brand-accent/25' : 'border-transparent opacity-65 hover:opacity-100'" class="relative aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all">
+            <button v-for="(img, i) in car.images" :key="i" type="button" :class="i === activeImageIndex ? 'border-brand-accent ring-2 ring-brand-accent/25' : 'border-transparent opacity-65 hover:opacity-100'" class="relative aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all" @click="selectImage(i)">
               <img :src="img.imageUrl" alt="" class="w-full h-full object-cover" />
               <span v-if="img.isPrimary" class="absolute bottom-1 left-1 bg-black/75 text-white text-[9px] px-1.5 py-0.5 rounded">主圖</span>
             </button>
@@ -205,6 +222,20 @@ const specs = computed(() => [
           </div>
         </div>
       </section>
+
+      <Teleport to="body">
+        <div v-if="imageViewerOpen && car.images.length" class="fixed inset-0 z-[120] bg-black/90 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="車輛照片檢視" @click.self="imageViewerOpen = false">
+          <button type="button" aria-label="關閉照片檢視" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center" @click="imageViewerOpen = false">
+            <span class="text-2xl leading-none">&times;</span>
+          </button>
+          <img :src="car.images[activeImageIndex].imageUrl" :alt="carTitle(car)" class="max-w-full max-h-[88vh] object-contain" />
+          <template v-if="car.images.length > 1">
+            <button type="button" aria-label="上一張" class="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center" @click="previousImage"><ChevronLeft class="w-6 h-6" /></button>
+            <button type="button" aria-label="下一張" class="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center" @click="nextImage"><ChevronRight class="w-6 h-6" /></button>
+            <span class="absolute bottom-5 left-1/2 -translate-x-1/2 text-sm font-mono text-white bg-black/50 px-3 py-1.5 rounded-lg">{{ activeImageIndex + 1 }} / {{ car.images.length }}</span>
+          </template>
+        </div>
+      </Teleport>
 
       <SectionCard title="車輛規格">
         <div class="grid grid-cols-1 md:grid-cols-2 border border-gray-200 rounded-xl overflow-hidden text-sm">

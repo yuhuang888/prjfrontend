@@ -20,6 +20,11 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      '/car/': {
+        target: 'https://localhost:7075',
+        changeOrigin: true,
+        secure: false,
+      },
       '/images': 'http://localhost:5054',
     },
   },
