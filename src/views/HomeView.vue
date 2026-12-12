@@ -102,7 +102,7 @@ const stats = [
               :car="car"
               :favorited="favoriteIds.has(car.id)"
               :favorite-disabled="!!currentMember && (!favoritesReady || pendingIds.has(car.id))"
-              :open-in-new-tab="true"
+              :open-in-new-tab="false"
               @toggle-favorite="toggleFavorite"
             />
           </template>
