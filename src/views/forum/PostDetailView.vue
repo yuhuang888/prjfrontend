@@ -267,7 +267,7 @@ watch(() => props.id, async () => {
             <div class="relative aspect-[16/10] bg-gray-100">
               <img v-if="post.carImageUrl" :src="post.carImageUrl" alt="" class="w-full h-full object-cover" />
               <div v-else class="w-full h-full flex items-center justify-center text-gray-300"><CarFront class="w-12 h-12" /></div>
-              <span class="absolute top-3 left-3 bg-black/80 text-white text-[11px] font-semibold px-3 py-1 rounded-full">這篇文章關聯的車輛</span>
+              <span class="absolute top-3 left-3 bg-black/80 text-white text-[11px] font-semibold px-3 py-1 rounded-full">相關車輛</span>
               <span v-if="carStatus && post.carStatus !== '上架中'" :class="carStatus.cls" class="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-1 rounded-full border">{{ carStatus.label }}</span>
             </div>
             <div class="p-5">
@@ -281,7 +281,7 @@ watch(() => props.id, async () => {
             </div>
           </div>
           <div v-if="sameCar.length" class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-            <p class="text-xs font-bold tracking-wider text-gray-500 mb-2">同一台車的其他討論</p>
+            <p class="text-xs font-bold tracking-wider text-gray-500 mb-2">你可能會感興趣的話題</p>
             <div class="divide-y divide-gray-100">
               <RouterLink v-for="x in sameCar" :key="x.id" :to="`/forum/${x.id}`" class="block py-3 group">
                 <p class="text-sm font-semibold group-hover:text-brand-accent leading-snug line-clamp-2">{{ x.title }}</p>

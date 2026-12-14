@@ -156,7 +156,6 @@ const stats = [
           <div>
             <p class="text-xs font-bold tracking-[0.25em] text-brand-accent uppercase mb-2">OWNERS COMMUNITY</p>
             <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">車主論壇最新討論</h2>
-            <p class="text-gray-400 mt-2 text-sm sm:text-base">買車前的疑問、開過的心得與保養紀錄，看看其他車主怎麼說。</p>
           </div>
           <RouterLink to="/forum" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white hover:text-brand-black text-sm font-semibold transition-colors self-start sm:self-auto">前往車主論壇<ArrowRight class="w-4 h-4" /></RouterLink>
         </div>

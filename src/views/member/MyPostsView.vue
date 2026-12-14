@@ -72,7 +72,7 @@ async function doDelete() {
 </script>
 
 <template>
-  <SectionCard title="我的文章" description="你在車主論壇發表的文章，可以在這裡查看、編輯或刪除。">
+  <SectionCard title="我的文章">
     <template #action>
       <RouterLink to="/forum/new" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white text-sm font-semibold self-start"><PenSquare class="w-4 h-4" />發表文章</RouterLink>
     </template>

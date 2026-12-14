@@ -185,7 +185,6 @@ const crumbs = computed(() => [
           <span class="w-1.5 h-7 rounded-full bg-brand-accent"></span>
           <h1 class="text-2xl sm:text-3xl font-bold">{{ isEdit ? '編輯文章' : '發表文章' }}</h1>
         </div>
-        <p class="text-sm text-gray-500 mb-8">{{ isEdit ? '修改後按「儲存變更」，文章會立即更新。' : '分享你的用車經驗或提出問題，車主們會一起幫你解答。' }}</p>
 
         <div v-if="showErrors || submitError" class="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-100 text-sm text-red-800 mb-8" role="alert">
           <AlertCircle class="w-5 h-5 shrink-0 text-brand-accent" />
@@ -225,7 +224,6 @@ const crumbs = computed(() => [
             <ChevronDown class="w-4 h-4 text-gray-500 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
           <p v-if="showErrors && errors.carId" class="form-error">{{ errors.carId }}</p>
-          <p v-else class="form-hint">文章會出現在那台車頁面的「車主論壇討論」中。</p>
         </div>
 
         <div class="mb-8">
@@ -235,7 +233,7 @@ const crumbs = computed(() => [
         </div>
 
         <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-6 border-t border-gray-100">
-          <span class="text-xs text-gray-400">{{ post ? '發表於 ' + formatDateTime(post.createdAt) : '發表後可以隨時編輯或刪除' }}</span>
+          <span class="text-xs text-gray-400">{{ post ? '發表於 ' + formatDateTime(post.createdAt) : '' }}</span>
           <div class="grid grid-cols-2 sm:flex gap-3">
             <button type="button" :disabled="saving" class="px-6 py-3 rounded-xl border border-gray-300 hover:bg-brand-gray text-sm font-semibold" @click="cancel">取消</button>
             <button type="submit" :disabled="saving" class="px-7 py-3 rounded-xl bg-brand-accent hover:bg-red-700 disabled:opacity-60 text-white text-sm font-bold shadow-sm">{{ saving ? '送出中…' : isEdit ? '儲存變更' : '發表文章' }}</button>
