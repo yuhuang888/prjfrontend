@@ -9,6 +9,7 @@ import AlertBox from '@/components/common/AlertBox.vue'
 import AppPagination from '@/components/common/AppPagination.vue'
 import { getCars, getCarCards, normalizeCar } from '@/api/cars'
 import { CAR_SORTS, FUEL_LABEL, PRICE_PRESETS, TRANSMISSION_LABEL } from '@/constants'
+import { branches } from '@/mock'
 
 const cars = ref([])
 const filterOptionsCars = ref([])
@@ -35,9 +36,7 @@ let keywordTimer
 
 const available = computed(() => filterOptionsCars.value.filter((car) => car.status === 'Available'))
 const brands = computed(() => [...new Set(available.value.map((car) => car.brand))].sort())
-const branches = computed(() => [...new Map(
-  available.value.filter((car) => car.branch).map((car) => [car.branch.id, car.branch]),
-).values()])
+const branchCount = (branchId) => available.value.filter((car) => String(car.branchId ?? car.branch?.id) === String(branchId)).length
 const fuelCount = (fuelType) => available.value.filter((car) => car.fuelType === fuelType).length
 const transmissionCount = (transmission) => available.value.filter((car) => car.transmission === transmission).length
 const seatCount = (seats) => available.value.filter((car) => car.seats === Number.parseInt(seats, 10)).length
@@ -324,7 +323,7 @@ onBeforeUnmount(() => clearTimeout(keywordTimer))
             <div class="relative">
               <select v-model="selectedBranch" @change="applyFilters" class="w-full appearance-none bg-brand-gray border border-gray-200 text-sm font-medium rounded-xl px-3.5 py-2.5 pr-9 focus:outline-none focus:border-brand-black cursor-pointer">
                 <option value="">全部分店</option>
-                <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}（{{ available.filter((c) => c.branchId === b.id).length }}）</option>
+                <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}（{{ branchCount(b.id) }}）</option>
               </select>
               <ChevronDown class="w-4 h-4 text-gray-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>

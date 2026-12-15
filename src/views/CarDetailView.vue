@@ -43,7 +43,13 @@ const savingFavorite = computed(() => pendingIds.value.has(car.value?.id))
 
 const myReservation = computed(() => (isLoggedIn.value ? reservations.find((r) => r.carId === car.value?.id) : undefined))
 const myOffers = ref([])
-const myOffer = computed(() => (isLoggedIn.value ? myOffers.value.find((o) => Number(o.carId) === car.value?.id) : undefined))
+const myOffer = computed(() => {
+  if (!isLoggedIn.value) return undefined
+  return myOffers.value.find((o) =>
+    String(o.carId) === String(car.value?.id)
+    && (o.status == null || ['Pending', '審核中', '待確認'].includes(o.status)),
+  )
+})
 
 watch(() => isLoggedIn.value, async (loggedIn) => {
   if (!loggedIn) {
@@ -189,6 +195,7 @@ const specs = computed(() => [
               <div class="grid grid-cols-2 gap-3">
                 <button type="button" class="py-3 px-4 rounded-xl bg-brand-black hover:bg-gray-800 text-white font-semibold text-sm flex items-center justify-center gap-2"><CreditCard class="w-4 h-4" />線上付訂</button>
                 <RouterLink v-if="myOffer" to="/member/offers" class="py-3 px-4 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4" />議價審核中</RouterLink>
+                <RouterLink v-else-if="!isLoggedIn" :to="`/cars/${car.id}?modal=login`" class="py-3 px-4 rounded-xl bg-white hover:bg-brand-gray border border-gray-300 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4 text-brand-accent" />我要議價</RouterLink>
                 <RouterLink v-else :to="`/cars/${car.id}?modal=offer`" class="py-3 px-4 rounded-xl bg-white hover:bg-brand-gray border border-gray-300 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4 text-brand-accent" />我要議價</RouterLink>
               </div>
             </template>
