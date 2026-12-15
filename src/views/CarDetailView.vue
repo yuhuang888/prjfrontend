@@ -11,12 +11,13 @@ import { getCarDetail, normalizeCar } from '@/api/cars'
 import { getPosts } from '@/api/posts'
 import { CAR_STATUS, DEPOSIT_RATE, FUEL_LABEL, TRANSMISSION_LABEL } from '@/constants'
 import { carNo, carTitle, depositOf, formatDate, formatDateTime, formatDisplacement, formatPhone, formatPrice, formatPriceWan } from '@/utils/format'
+import DepositModal from '@/components/modals/DepositModal.vue'
 import { usePreview } from '@/composables/usePreview'
 
 import { useFavorites } from '@/composables/useFavorites'
 
 const props = defineProps({ id: { type: String, required: true } })
-const { isLoggedIn } = usePreview()
+const { isLoggedIn, modal } = usePreview()
 
 const car = ref(null)
 const loading = ref(true)
@@ -155,7 +156,7 @@ const specs = computed(() => [
               </div>
               <RouterLink v-else :to="`/cars/${car.id}?modal=booking`" class="w-full py-4 px-6 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-base shadow-lg flex items-center justify-center gap-2.5 transition-all"><CalendarCheck class="w-5 h-5" />預約賞車</RouterLink>
               <div class="grid grid-cols-2 gap-3">
-                <button type="button" class="py-3 px-4 rounded-xl bg-brand-black hover:bg-gray-800 text-white font-semibold text-sm flex items-center justify-center gap-2"><CreditCard class="w-4 h-4" />線上付訂</button>
+                <RouterLink :to="{ query: { modal: isLoggedIn ? 'deposit' : 'login' } }" class="py-3 px-4 rounded-xl bg-brand-black hover:bg-gray-800 text-white font-semibold text-sm flex items-center justify-center gap-2"><CreditCard class="w-4 h-4" />線上付訂</RouterLink>
                 <RouterLink v-if="myOffer" to="/member/offers" class="py-3 px-4 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4" />議價審核中</RouterLink>
                 <button v-else type="button" class="py-3 px-4 rounded-xl bg-white hover:bg-brand-gray border border-gray-300 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4 text-brand-accent" />我要議價</button>
               </div>
@@ -242,5 +243,7 @@ const specs = computed(() => [
       </SectionCard>
     </div>
     </template>
+    <DepositModal v-if="car && sellable && isLoggedIn && modal === 'deposit'"
+      :key="car.id" :open="true" :car="car" @close="$router.replace({ query: {} })" />
   </main>
 </template>

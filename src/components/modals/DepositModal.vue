@@ -1,16 +1,18 @@
 <script setup>
-import { Timer, ShieldCheck, Mail, Calculator, ExternalLink } from 'lucide-vue-next'
+import { Timer, ShieldCheck, Calculator, ExternalLink } from 'lucide-vue-next'
+import { useDeposit } from '@/composables/useDeposit'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ModalHeader from '@/components/common/ModalHeader.vue'
 import CarSummary from '@/components/car/CarSummary.vue'
 import { DEPOSIT_RATE } from '@/constants'
 import { depositOf, formatPrice } from '@/utils/format'
-// 線上付訂：建立訂單 → 暫鎖車輛 15 分鐘 → 跳轉綠界。訂金金額以後端回傳為準
+const { checkout, submitting, error } = useDeposit()
+defineEmits(['close'])
 defineProps({ open: { type: Boolean, required: true }, car: { type: Object, required: true } })
 </script>
 
 <template>
-  <BaseModal :open="open">
+  <BaseModal :open="open" @close="!submitting && $emit('close')">
     <ModalHeader kicker="線上付訂" title="付訂保留這台車" description="付款完成後，車輛會為你保留，分店會聯繫你安排後續簽約與交車。" />
     <div class="space-y-5">
       <CarSummary :car="car" />
@@ -22,11 +24,11 @@ defineProps({ open: { type: Boolean, required: true }, car: { type: Object, requ
       <ul class="space-y-2 text-sm text-gray-600">
         <li class="flex gap-2"><Timer class="w-4 h-4 text-brand-accent shrink-0 mt-0.5" /><span>建立訂單後，車輛會暫時保留 <b class="text-brand-black">15 分鐘</b>，請在時間內完成付款。</span></li>
         <li class="flex gap-2"><ShieldCheck class="w-4 h-4 text-brand-accent shrink-0 mt-0.5" />付款頁面由綠界科技提供，好車行不會取得你的信用卡資料。</li>
-        <li class="flex gap-2"><Mail class="w-4 h-4 text-brand-accent shrink-0 mt-0.5" />付款成功後，會寄付款確認信到你的 Email。</li>
         <li class="flex gap-2"><Calculator class="w-4 h-4 text-brand-accent shrink-0 mt-0.5" />訂金金額由系統依售價計算。</li>
       </ul>
-      <button type="button" class="w-full py-4 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-lg flex items-center justify-center gap-2">
-        前往綠界付款<ExternalLink class="w-4 h-4" />
+      <p v-if="error" role="alert" class="text-sm text-red-700">{{ error }}</p>
+      <button type="button" :disabled="submitting" @click="checkout(car)" class="disabled:opacity-60 w-full py-4 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-lg flex items-center justify-center gap-2">
+        {{ submitting ? '正在建立訂單…' : '前往綠界信用卡付款' }}<ExternalLink class="w-4 h-4" />
       </button>
     </div>
   </BaseModal>

@@ -3,9 +3,10 @@ import { computed, provide } from 'vue'
 import { useRoute } from 'vue-router'
 import { UserRound, Heart, CalendarCheck, HandCoins, Car, Receipt, NotebookPen, LogOut } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import { offers, orders, tradeIns } from '@/mock'
+import { offers, tradeIns } from '@/mock'
 import { currentMember, useLogout } from '@/composables/useAuth'
 import { useFavoriteList } from '@/composables/useFavoriteList'
+import { useOrders } from '@/composables/useOrders'
 import { useMyPostCount } from '@/composables/useMyPostCount'
 
 const logout = useLogout()
@@ -35,6 +36,9 @@ provide('memberFavorites', {
 
 const { count: myPostCount } = useMyPostCount()
 
+const memberOrders = useOrders()
+provide('memberOrders', memberOrders)
+
 const tabs = computed(() => [
   { to: '/member/profile', label: '個人資料', icon: UserRound },
   {
@@ -46,7 +50,7 @@ const tabs = computed(() => [
   { to: '/member/reservations', label: '預約紀錄', icon: CalendarCheck },
   { to: '/member/offers', label: '議價紀錄', icon: HandCoins, count: offers.length },
   { to: '/member/trade-ins', label: '賣車申請', icon: Car, count: tradeIns.length },
-  { to: '/member/orders', label: '我的訂單', icon: Receipt, count: orders.length },
+  { to: '/member/orders', label: '我的訂單', icon: Receipt, count: memberOrders.count.value },
   { to: '/member/posts', label: '我的文章', icon: NotebookPen, count: myPostCount.value },
 ])
 const isActive = (to) => route.path.startsWith(to)

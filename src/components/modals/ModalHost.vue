@@ -6,7 +6,6 @@ import AuthModal from './AuthModal.vue'
 import CompleteProfileModal from './CompleteProfileModal.vue'
 import BookingModal from './BookingModal.vue'
 import OfferModal from './OfferModal.vue'
-import DepositModal from './DepositModal.vue'
 import { usePreview } from '@/composables/usePreview'
 import { carById } from '@/mock'
 
@@ -35,5 +34,4 @@ function changeAuthTab(tab) {
   <CompleteProfileModal :open="modal === 'complete'" />
   <BookingModal :open="modal === 'booking' || modal === 'booking-pick'" :car-id="modal === 'booking' ? carId : null" />
   <OfferModal :open="modal === 'offer'" :car="car" :show-errors="showErrors" />
-  <DepositModal :open="modal === 'deposit'" :car="car" />
 </template>

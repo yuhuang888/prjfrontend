@@ -57,12 +57,14 @@ export async function request(url, { method = 'GET', query, json, body } = {}) {
   const token = getAccessToken()
   const path = url.split('?')[0]
 
-  // 需登入的 API：會員、收藏、預約、論壇（/api/posts）
+  // 需登入的 API：會員、收藏、預約、訂單、論壇（/api/posts）
   const isMemberApi =
     (path.startsWith('/api/UsersJwt/') && path !== '/api/UsersJwt/login') ||
     path === '/api/UserFavorites' ||
     path.startsWith('/api/UserFavorites/') ||
     path.startsWith('/api/reservations') ||
+    path === '/api/orders' ||
+    path.startsWith('/api/orders/') ||
     path.startsWith('/api/posts')
 
   if (token && isMemberApi) {
