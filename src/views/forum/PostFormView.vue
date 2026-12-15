@@ -1,17 +1,14 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { ChevronDown, CircleHelp, NotebookPen, MessagesSquare, Wrench, AlertCircle, Lock } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import RichEditor from '@/components/forum/RichEditor.vue'
 import { createPost, getPost, updatePost } from '@/api/posts'
-// 【假資料】關聯車輛選項的資料來源
-import { cars } from '@/mock'
-// 【正式版】關聯車輛選項的資料來源
-// import { request } from '@/api/http'
+import { request } from '@/api/http'
 import { CATEGORY_LABEL, CONTENT_MAX_LENGTH, TITLE_MAX_LENGTH } from '@/constants'
-import { carTitle, formatDateTime } from '@/utils/format'
+import { formatDateTime } from '@/utils/format'
 import { useCurrentUser } from '@/composables/useCurrentUser'
 
 // 發文 /forum/new（從車輛頁進來會帶 ?carId=）、編輯 /forum/:id/edit 共用這一頁
@@ -53,31 +50,52 @@ watch(() => props.id, init, { immediate: true })
 
 const isAuthor = computed(() => !isEdit.value || post.value?.authorId === userId.value)
 
-// 關聯車輛的選項
-
-// 【假資料】
-// 車輛清單取自前端假資料（src/mock），Id 對應資料庫 Cars 資料表。
-const carList = ref(cars)
-
-// 【正式版】
-// 車輛清單取自後端 GET /api/Cars，載入失敗時清單為空。
-// const carList = ref([])
-// onMounted(async () => {
-//   try {
-//     carList.value = await request('/api/Cars')
-//   } catch {
-//     carList.value = []
-//   }
-// })
-
-// 編輯時原本關聯的車輛若不在清單中，仍列入選項
-const carOptions = computed(() => {
-  const options = carList.value.map((c) => ({ id: c.id, name: carTitle(c) }))
-  if (post.value?.carId && !options.some((o) => o.id === post.value.carId)) {
-    options.unshift({ id: post.value.carId, name: post.value.carName })
+// ---- 關聯車輛：先選品牌，再選該品牌的車輛 ----
+// 車輛清單取自後端 GET /api/cars（資料庫 Cars 資料表），選項只列出上架中的車輛
+const carList = ref([])
+const carLoadError = ref('')
+onMounted(async () => {
+  try {
+    carList.value = await request('/api/cars')
+  } catch {
+    carList.value = []
+    carLoadError.value = '車輛清單載入失敗，請重新整理頁面'
   }
-  return options
 })
+
+// 上架中的車輛；編輯文章或從車輛頁進入時，目前關聯的車輛即使不是上架中也列入
+const availableCars = computed(() =>
+  carList.value.filter((c) => c.status === '上架中' || c.id === form.value.carId),
+)
+
+const brandOptions = computed(() =>
+  [...new Set(availableCars.value.map((c) => c.brand))].sort((a, b) => a.localeCompare(b)),
+)
+
+const selectedBrand = ref('')
+
+// 同品牌、同車型、同年份的車輛以 Id 區分
+const carOptions = computed(() => {
+  const list = availableCars.value.filter((c) => c.brand === selectedBrand.value)
+  return list.map((c) => {
+    const twins = list.filter((x) => x.model === c.model && x.productionYear === c.productionYear).length
+    const detail = twins > 1 ? `${c.productionYear} 年・#${c.id}` : `${c.productionYear} 年`
+    return { id: c.id, name: `${c.model}（${detail}）` }
+  })
+})
+
+// 已選車輛（編輯、網址帶 carId）時，品牌選單同步為該車輛的品牌
+watch([() => form.value.carId, carList], () => {
+  const car = carList.value.find((c) => c.id === form.value.carId)
+  if (car) selectedBrand.value = car.brand
+})
+
+// 改選品牌時清除已選的車輛
+function changeBrand(brand) {
+  selectedBrand.value = brand
+  const car = carList.value.find((c) => c.id === form.value.carId)
+  if (car?.brand !== brand) form.value.carId = null
+}
 
 // ---- 驗證 ----
 const submitted = ref(false) // 按過送出後才顯示錯誤
@@ -215,15 +233,25 @@ const crumbs = computed(() => [
         </div>
 
         <div class="mb-7">
-          <label for="pf-car" class="block text-sm font-bold mb-2.5">關聯車輛 <span class="text-xs font-normal text-gray-400 ml-1">必填</span></label>
-          <div class="relative">
-            <select id="pf-car" v-model="form.carId" :class="showErrors && errors.carId ? 'border-brand-accent bg-white' : 'border-gray-200 bg-brand-gray/60'" class="w-full appearance-none px-4 py-3.5 pr-10 rounded-xl border text-sm focus:bg-white focus:outline-none focus:border-brand-black cursor-pointer">
-              <option :value="null" disabled>請選擇車輛</option>
-              <option v-for="c in carOptions" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
-            <ChevronDown class="w-4 h-4 text-gray-500 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <label for="pf-car-brand" class="block text-sm font-bold mb-2.5">關聯車輛 <span class="text-xs font-normal text-gray-400 ml-1">必填</span></label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="relative">
+              <select id="pf-car-brand" :value="selectedBrand" aria-label="品牌" :class="showErrors && errors.carId && !selectedBrand ? 'border-brand-accent bg-white' : 'border-gray-200 bg-brand-gray/60'" class="w-full appearance-none px-4 py-3.5 pr-10 rounded-xl border text-sm focus:bg-white focus:outline-none focus:border-brand-black cursor-pointer" @change="changeBrand($event.target.value)">
+                <option value="" disabled>請選擇品牌</option>
+                <option v-for="b in brandOptions" :key="b" :value="b">{{ b }}</option>
+              </select>
+              <ChevronDown class="w-4 h-4 text-gray-500 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+            <div class="relative">
+              <select id="pf-car" v-model="form.carId" aria-label="車輛" :disabled="!selectedBrand" :class="showErrors && errors.carId ? 'border-brand-accent bg-white' : 'border-gray-200 bg-brand-gray/60'" class="w-full appearance-none px-4 py-3.5 pr-10 rounded-xl border text-sm focus:bg-white focus:outline-none focus:border-brand-black cursor-pointer disabled:cursor-not-allowed disabled:opacity-60">
+                <option :value="null" disabled>{{ selectedBrand ? '請選擇車輛' : '請先選擇品牌' }}</option>
+                <option v-for="c in carOptions" :key="c.id" :value="c.id">{{ c.name }}</option>
+              </select>
+              <ChevronDown class="w-4 h-4 text-gray-500 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
           </div>
           <p v-if="showErrors && errors.carId" class="form-error">{{ errors.carId }}</p>
+          <p v-else-if="carLoadError" class="form-error">{{ carLoadError }}</p>
         </div>
 
         <div class="mb-8">
