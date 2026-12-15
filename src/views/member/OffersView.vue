@@ -37,7 +37,7 @@ function statusClass(status) {
 </script>
 
 <template>
-  <SectionCard title="議價紀錄" description="出價必須低於售價；每台車同時只能有一筆審核中的議價。">
+  <SectionCard title="議價紀錄">
     <div v-if="loading" class="py-8 text-sm text-gray-500">正在載入議價紀錄…</div>
     <AlertBox v-else-if="error">{{ error }}</AlertBox>
     <p v-else-if="!list.length" class="py-8 text-sm text-gray-500">目前沒有議價紀錄。</p>

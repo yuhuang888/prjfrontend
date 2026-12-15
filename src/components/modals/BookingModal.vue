@@ -146,7 +146,7 @@ function closeModal() {
 
 <template>
   <BaseModal :open="open" @close="closeModal">
-    <ModalHeader kicker="預約賞車" title="選擇想看的時間" description="送出後會寄確認信到你的 Email，狀態為「審核中」。" />
+    <ModalHeader kicker="預約賞車" title="選擇想看的時間" description="送出後會寄確認信到你的 Email。" />
     <form class="space-y-5" @submit.prevent="submitReservation">
       <CarSummary v-if="selectedCar" :car="selectedCar" />
       <div v-else-if="!carId">
