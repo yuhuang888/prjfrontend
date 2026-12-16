@@ -31,7 +31,7 @@ function changeAuthTab(tab) {
 
 <template>
   <AuthModal :tab="authTab" :show-errors="showErrors" @change-tab="changeAuthTab" />
-  <CompleteProfileModal :open="modal === 'complete'" />
+  <CompleteProfileModal v-if="modal === 'complete'" @close="changeAuthTab(null)" />
   <BookingModal :open="modal === 'booking' || modal === 'booking-pick'" :car-id="modal === 'booking' ? carId : null" />
   <OfferModal :open="modal === 'offer'" :car="car" :show-errors="showErrors" />
 </template>

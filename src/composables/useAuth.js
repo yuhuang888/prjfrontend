@@ -35,6 +35,14 @@ export function signIn({ name, account, accessToken }) {
   currentMember.value = member
 }
 
+export function updateMemberName(name) {
+  const auth = readAuth()
+  if (!auth || auth.member.email !== currentMember.value?.email) return
+  auth.member.name = name
+  localStorage.setItem(authKey, JSON.stringify(auth))
+  currentMember.value = auth.member
+}
+
 export function useLogout() {
   const router = useRouter()
 

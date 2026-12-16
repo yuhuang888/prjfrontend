@@ -156,7 +156,7 @@ const specs = computed(() => [
               </div>
               <RouterLink v-else :to="`/cars/${car.id}?modal=booking`" class="w-full py-4 px-6 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-base shadow-lg flex items-center justify-center gap-2.5 transition-all"><CalendarCheck class="w-5 h-5" />預約賞車</RouterLink>
               <div class="grid grid-cols-2 gap-3">
-                <RouterLink :to="{ query: { modal: isLoggedIn ? 'deposit' : 'login' } }" class="py-3 px-4 rounded-xl bg-brand-black hover:bg-gray-800 text-white font-semibold text-sm flex items-center justify-center gap-2"><CreditCard class="w-4 h-4" />線上付訂</RouterLink>
+                <RouterLink :to="{ query: { modal: isLoggedIn ? 'deposit' : 'login' } }" class="py-3 px-4 rounded-xl bg-brand-black hover:bg-gray-800 text-white font-semibold text-sm flex items-center justify-center gap-2"><CreditCard class="w-4 h-4" />模擬付訂</RouterLink>
                 <RouterLink v-if="myOffer" to="/member/offers" class="py-3 px-4 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4" />議價審核中</RouterLink>
                 <button v-else type="button" class="py-3 px-4 rounded-xl bg-white hover:bg-brand-gray border border-gray-300 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4 text-brand-accent" />我要議價</button>
               </div>

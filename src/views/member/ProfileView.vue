@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { Pencil } from 'lucide-vue-next'
 import SectionCard from '@/components/common/SectionCard.vue'
 import { formatDate, formatPhone } from '@/utils/format'
@@ -10,7 +10,7 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 
 // 之後：GET /api/me、PUT /api/me（只能改姓名、手機、地址）。版面預覽：?state=edit 編輯中
-const { state } = usePreview()
+const { state, modal } = usePreview()
 const editing = computed(() => state.value === 'edit')
 const me = ref(null)
 const loading = ref(true)
@@ -30,13 +30,17 @@ async function loadProfile() {
 }
 
 onMounted(loadProfile)
+watch(modal, (next, previous) => {
+  if (previous === 'complete' && !next) loadProfile()
+})
+const loginLabels = { Google: 'Google 登入', Password: 'Email 與密碼' }
 const rows = computed(() => {
   const member = me.value
   if (!member) return []
 
   return [
     ['Email', member.email, ''],
-    ['登入方式', member.authProvider ?? '—', ''],
+    ['登入方式', loginLabels[member.loginMethod] ?? '請重新登入以確認', ''],
     ['姓名', member.name, ''],
     ['手機', member.phone ? formatPhone(member.phone) : '—', ''],
     ['身分證字號', member.identityNumber?.replace(/.(?=.{3})/g, '＊') || '—', '僅顯示末三碼'],
@@ -67,7 +71,8 @@ async function saveProfile(event) {
 <template>
   <SectionCard title="個人資料" description="姓名、手機與地址可以修改；Email 與身分證字號無法修改。">
     <template #action>
-      <RouterLink v-if="!editing" to="/member/profile?state=edit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 hover:border-brand-black text-sm font-semibold self-start"><Pencil class="w-4 h-4" />編輯資料</RouterLink>
+      <RouterLink v-if="me?.needsProfile" to="/member/profile?modal=complete" class="font-semibold text-brand-accent">完成會員註冊</RouterLink>
+      <RouterLink v-else-if="!editing" to="/member/profile?state=edit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 hover:border-brand-black text-sm font-semibold self-start"><Pencil class="w-4 h-4" />編輯資料</RouterLink>
     </template>
     <p v-if="loading" role="status">正在載入會員資料…</p>
     <p v-else-if="loadError || !me" role="alert">{{ loadError || '無法載入會員資料' }}</p>

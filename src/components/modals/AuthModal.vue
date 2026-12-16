@@ -4,6 +4,7 @@ import { signIn } from '@/composables/useAuth'
 import { X } from 'lucide-vue-next'
 import { login, register, forgotPassword, verifyGoogleCredential } from '../../api/auth.js'
 import { ApiError } from '../../api/http.js'
+import RecaptchaCheckbox from '@/components/common/RecaptchaCheckbox.vue'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
 
@@ -14,6 +15,7 @@ const emit = defineEmits(['changeTab'])
 const dialog = ref(null)
 const firstField = ref(null)
 const googleButton = ref(null)
+const googleConfigured = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID)
 let googleInitialized = false
 const email = ref('')
 const status = ref('')
@@ -37,15 +39,30 @@ watch([() => props.tab, dialog], ([tab, element]) => {
   firstField.value?.focus()
 }, { flush: 'post' })
 
-// 目前使用前端預覽資料，等會員服務接入後再提交表單。
+const captcha = ref(null)
+const loginPassword = ref(null)
+// 專題展示用，所有取得前端的人都可以使用這組帳密。
+const demoEmail = 'test2@example.com'
+const demoPassword = 'test-password'
 
-  
+function fillDemoLogin() {
+  email.value = demoEmail
+  const input = loginPassword.value
+  input.value = demoPassword
+  status.value = ''
+}
+
 async function submit(event) {
-    if (submitting.value) 
-    return
+  if (submitting.value) return
 
   const isLogin = props.tab === 'login'
   const isForgotPassword = props.tab === 'forgot-password'
+
+  const currentCaptcha = captcha.value
+  if (isLogin && !currentCaptcha?.token) {
+    status.value = '請先完成「我不是機器人」驗證。'
+    return
+  }
 
   status.value = '送出中…'
   submitting.value = true
@@ -59,7 +76,11 @@ async function submit(event) {
     const data = Object.fromEntries(new FormData(event.currentTarget))
 
     if (isLogin) {
-      const member = await login(data)
+      const member = await login({
+        email: data.email,
+        password: data.password,
+        captchaToken: currentCaptcha.token,
+      })
       signIn(member)
       emit('changeTab', null)
     } else {
@@ -71,6 +92,7 @@ async function submit(event) {
       : error.message
   } finally {
     submitting.value = false
+    if (isLogin && captcha.value === currentCaptcha) currentCaptcha.reset()
   }
 }
 
@@ -83,7 +105,8 @@ async function submit(event) {
     const googleId = window.google?.accounts?.id
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
-    if (!googleId || !clientId) {
+    if (!clientId) return
+    if (!googleId) {
       status.value = '無法載入 Google 登入，請確認網路與用戶端 ID 設定。'
       return
     }
@@ -102,7 +125,7 @@ async function submit(event) {
     try {
       const member = await verifyGoogleCredential(response.credential)
       signIn(member)
-      emit('changeTab', null)
+      emit('changeTab', member.needsProfile ? 'complete' : null)
       } catch (error) {
       status.value = error instanceof ApiError && error.status === 401
         ? 'Google 身分憑證無效或已過期，請重新選擇帳號。'
@@ -165,11 +188,15 @@ async function submit(event) {
         </div>
         <div>
           <label for="login-password" class="form-label">密碼</label>
-          <input id="login-password" type="password" name="password" required autocomplete="current-password" placeholder="請輸入密碼" class="form-input" />
+          <input id="login-password" ref="loginPassword" type="password" name="password" required autocomplete="current-password" placeholder="請輸入密碼" class="form-input" />
         </div>
-        <div class="text-right">
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button type="button" :disabled="submitting"
+            class="mr-auto rounded-lg bg-brand-gray px-3 py-2 text-sm font-semibold hover:bg-gray-200 disabled:opacity-50"
+            @click="fillDemoLogin">一鍵填入展示帳號</button>
           <button type="button" class="text-sm font-semibold text-brand-accent underline underline-offset-4" @click="emit('changeTab', 'forgot-password')">忘記密碼？</button>
         </div>
+        <RecaptchaCheckbox ref="captcha" />
         <button :disabled="submitting" type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-sm">登入</button>
       </form>
 
@@ -225,7 +252,7 @@ async function submit(event) {
         <button type="button" class="w-full py-2 text-sm font-semibold underline underline-offset-4" @click="emit('changeTab', 'login')">返回登入</button>
       </form>
 
-      <template v-if="tab === 'login' || tab === 'register'">
+      <template v-if="googleConfigured && (tab === 'login' || tab === 'register')">
         <div class="flex items-center gap-3 my-5 text-xs text-gray-500">
           <span class="flex-1 h-px bg-gray-200"></span>或<span class="flex-1 h-px bg-gray-200"></span>
         </div>
