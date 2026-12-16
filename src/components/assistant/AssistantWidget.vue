@@ -1,0 +1,115 @@
+<script setup>
+// 右下角的小助手：按鈕打開對話框，問題送到後端 RAG，回答附上引用來源
+import { nextTick, ref } from 'vue'
+import { askAssistant } from '@/api/assistant'
+
+const MAX_LENGTH = 200
+
+const open = ref(false)
+const input = ref('')
+const loading = ref(false)
+const listEl = ref(null)
+
+// 每則訊息：{ role: 'user' | 'assistant', text: string, sources?: [] }
+const messages = ref([
+  { role: 'assistant', text: '你好，我是好車行小助手，可以問我議價、預約、分店或車主分享的問題。', sources: [] },
+])
+
+async function scrollToBottom() {
+  await nextTick()
+  if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight
+}
+
+async function send() {
+  const question = input.value.trim()
+  if (!question || loading.value) return
+
+  messages.value.push({ role: 'user', text: question })
+  input.value = ''
+  loading.value = true
+  scrollToBottom()
+
+  try {
+    const result = await askAssistant(question)
+    messages.value.push({ role: 'assistant', text: result.answer, sources: result.sources })
+  } catch (e) {
+    const text = e.status === 429 ? '問得有點快，請一分鐘後再試。' : e.message
+    messages.value.push({ role: 'assistant', text, sources: [] })
+  } finally {
+    loading.value = false
+    scrollToBottom()
+  }
+}
+
+// 論壇是站內網址（/forum/3），用 RouterLink；地圖是外部網址，另開分頁
+const isInternal = (url) => url.startsWith('/')
+</script>
+
+<template>
+  <div class="fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-3">
+    <!-- 對話框 -->
+    <section
+      v-if="open"
+      class="w-[22rem] max-w-[calc(100vw-3rem)] h-[32rem] max-h-[70vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-gray-200 overflow-hidden"
+    >
+      <header class="flex items-center justify-between px-4 py-3 bg-brand-black text-white">
+        <h2 class="text-sm font-bold">好車行小助手</h2>
+        <button type="button" class="text-white/70 hover:text-white" aria-label="關閉" @click="open = false">✕</button>
+      </header>
+
+      <div ref="listEl" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 bg-brand-gray/60">
+        <div v-for="(m, i) in messages" :key="i" :class="m.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+          <div
+            :class="[
+              'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line',
+              m.role === 'user' ? 'bg-brand-black text-white' : 'bg-white text-gray-800 border border-gray-200',
+            ]"
+          >
+            <!-- 回答一律用 {{ }} 顯示純文字，不用 v-html -->
+            <p>{{ m.text }}</p>
+
+            <ul v-if="m.sources && m.sources.length" class="mt-2 pt-2 border-t border-gray-100 space-y-1 text-xs text-gray-500">
+              <li v-for="s in m.sources" :key="s.number">
+                [{{ s.number }}]
+                <RouterLink v-if="s.url && isInternal(s.url)" :to="s.url" class="text-brand-accent hover:underline">{{ s.title }}</RouterLink>
+                <a v-else-if="s.url" :href="s.url" target="_blank" rel="noopener noreferrer" class="text-brand-accent hover:underline">{{ s.title }}</a>
+                <span v-else>{{ s.title }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div v-if="loading" class="flex justify-start">
+          <div class="rounded-2xl px-3.5 py-2.5 text-sm bg-white border border-gray-200 text-gray-400">思考中…</div>
+        </div>
+      </div>
+
+      <form class="flex items-center gap-2 p-3 border-t border-gray-200 bg-white" @submit.prevent="send">
+        <input
+          v-model="input"
+          :maxlength="MAX_LENGTH"
+          :disabled="loading"
+          class="form-input !py-2"
+          placeholder="輸入問題，例如：出價可以高於售價嗎"
+        />
+        <button
+          type="submit"
+          :disabled="loading || !input.trim()"
+          class="shrink-0 px-4 py-2 rounded-xl bg-brand-black text-white text-sm font-semibold disabled:opacity-40"
+        >
+          送出
+        </button>
+      </form>
+    </section>
+
+    <!-- 右下角按鈕 -->
+    <button
+      type="button"
+      class="w-14 h-14 rounded-full bg-brand-accent text-white text-2xl shadow-xl hover:scale-105 transition-transform"
+      :aria-label="open ? '關閉小助手' : '打開小助手'"
+      @click="open = !open"
+    >
+      {{ open ? '✕' : '💬' }}
+    </button>
+  </div>
+</template>

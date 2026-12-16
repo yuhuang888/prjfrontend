@@ -3,6 +3,7 @@ import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import PreviewBar from '@/components/layout/PreviewBar.vue'
 import ModalHost from '@/components/modals/ModalHost.vue'
+import AssistantWidget from '@/components/assistant/AssistantWidget.vue'
 
 const isStandalone = import.meta.env.MODE === 'standalone'
 </script>
@@ -13,4 +14,5 @@ const isStandalone = import.meta.env.MODE === 'standalone'
   <RouterView />
   <AppFooter />
   <ModalHost />
+  <AssistantWidget />
 </template>
