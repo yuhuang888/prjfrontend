@@ -22,3 +22,19 @@ export async function createTradeIn(data, files = []) {
     json: { ...data, imageUrls },
   })
 }
+
+export async function updateTradeIn(id, data, files = []) {
+  const uploadedUrls = []
+  for (const file of files) {
+    uploadedUrls.push(await uploadTradeInImage(file))
+  }
+  const { imageUrls: existingUrls = [], ...payload } = data
+  return request(`/api/tradeinrequests/${id}`, {
+    method: 'PUT',
+    json: { ...payload, imageUrls: [...existingUrls, ...uploadedUrls] },
+  })
+}
+
+export function cancelTradeIn(id) {
+  return request(`/api/tradeinrequests/${id}`, { method: 'DELETE' })
+}
