@@ -8,7 +8,6 @@ import AlertBox from '@/components/common/AlertBox.vue'
 import { getCarCards, getCarDetail, normalizeCar } from '@/api/cars'
 import { createReservation } from '@/api/reservations'
 import { currentMember, getAccessToken } from '@/composables/useAuth'
-import { currentMember, getAccessToken } from '@/composables/useAuth'
 import { carTitle } from '@/utils/format'
 
 const props = defineProps({ open: { type: Boolean, required: true }, carId: { type: Number, default: null } })
@@ -109,7 +108,6 @@ async function submitReservation() {
   error.value = ''
   success.value = ''
 
-  if (!getAccessToken()) {
   if (!getAccessToken()) {
     error.value = '請先登入會員，再送出預約。'
     return

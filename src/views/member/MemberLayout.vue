@@ -1,5 +1,5 @@
 <script setup>
-import { computed, provide } from 'vue'
+import { computed, provide, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { UserRound, Heart, CalendarCheck, HandCoins, Car, Receipt, NotebookPen, LogOut } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -38,6 +38,31 @@ provide('memberFavorites', {
 
 const { count: myPostCount } = useMyPostCount()
 
+const memberOrders = useOrders()
+provide('memberOrders', memberOrders)
+
+// 側欄筆數獨立載入，單一 API 失敗時仍可使用其他分頁。
+function useMemberCount(load) {
+  const count = ref()
+  watch(currentMember, async (member, _, onCleanup) => {
+    count.value = undefined
+    if (!member) return
+    let active = true
+    onCleanup(() => { active = false })
+    try {
+      const result = await load()
+      const items = Array.isArray(result) ? result : result?.data
+      if (active && Array.isArray(items)) count.value = items.length
+    } catch {
+      // 由對應的明細頁顯示錯誤，側欄不顯示筆數。
+    }
+  }, { immediate: true })
+  return count
+}
+
+const offerCount = useMemberCount(getMyOffers)
+const tradeInCount = useMemberCount(getMyTradeIns)
+
 const tabs = computed(() => [
   { to: '/member/profile', label: '個人資料', icon: UserRound },
   {
@@ -47,9 +72,9 @@ const tabs = computed(() => [
     count: loading.value || errorMessage.value ? undefined : list.value.length,
   },
   { to: '/member/reservations', label: '預約紀錄', icon: CalendarCheck },
-  { to: '/member/offers', label: '議價紀錄', icon: HandCoins, count: offers.length },
-  { to: '/member/trade-ins', label: '賣車申請', icon: Car, count: tradeIns.length },
-  { to: '/member/orders', label: '我的訂單', icon: Receipt, count: orders.length },
+  { to: '/member/offers', label: '議價紀錄', icon: HandCoins, count: offerCount.value },
+  { to: '/member/trade-ins', label: '賣車申請', icon: Car, count: tradeInCount.value },
+  { to: '/member/orders', label: '我的訂單', icon: Receipt, count: memberOrders.count.value },
   { to: '/member/posts', label: '我的文章', icon: NotebookPen, count: myPostCount.value },
 ])
 const isActive = (to) => route.path.startsWith(to)
