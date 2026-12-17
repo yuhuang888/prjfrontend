@@ -37,7 +37,7 @@ onUnmounted(() => window.removeEventListener('pageshow', restore))
     <div v-else class="space-y-4">
       <div v-for="o in orders" :key="o.id" :class="o.pending ? 'border-amber-200' : 'border-gray-200'" class="rounded-2xl border overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 bg-brand-gray/70 border-b border-gray-100 text-xs">
-          <span class="text-gray-500"><span v-if="o.sandbox" class="text-amber-700">測試訂單 · </span>訂單編號 <b class="font-mono text-brand-black">{{ o.orderNo }}</b></span>
+          <span class="text-gray-500"><span v-if="o.sandbox" class="text-amber-700">訂單編號 · </span> <b class="font-mono text-brand-black">{{ o.orderNo }}</b></span>
           <span class="text-gray-400">建立於 {{ formatDateTime(o.createdAt) }}</span>
         </div>
         <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
