@@ -1,91 +1,54 @@
 <script setup>
-import { computed, onMounted, provide, ref } from 'vue'
-import { useRoute } from 'vue-router'
-import { UserRound, Heart, CalendarCheck, HandCoins, Car, Receipt, NotebookPen, LogOut } from 'lucide-vue-next'
-import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-
-import { currentMember, useLogout } from '@/composables/useAuth'
-import { useFavoriteList } from '@/composables/useFavoriteList'
-import { useOrders } from '@/composables/useOrders'
-import { useMyPostCount } from '@/composables/useMyPostCount'
-import { getMyOffers } from '@/api/offers'
-import { getMyTradeIns } from '@/api/tradeIns'
-
-const logout = useLogout()
+// 網址的 modal 參數同時支援預覽連結和頁首登入入口。
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import AuthModal from './AuthModal.vue'
+import CompleteProfileModal from './CompleteProfileModal.vue'
+import BookingModal from './BookingModal.vue'
+import OfferModal from './OfferModal.vue'
+import { usePreview } from '@/composables/usePreview'
+import { getCarDetail, normalizeCar } from '@/api/cars'
 
 const route = useRoute()
-const title = computed(() => route.meta.title ?? '會員中心')
-
-const {
-  list,
-  loading,
-  errorMessage,
-  actionError,
-  pendingIds,
-  loadFavorites,
-  removeFromFavorites,
-} = useFavoriteList()
-
-provide('memberFavorites', {
-  list,
-  loading,
-  errorMessage,
-  actionError,
-  pendingIds,
-  loadFavorites,
-  removeFromFavorites,
+const router = useRouter()
+const { modal, state } = usePreview()
+const car = ref(null)
+const carId = computed(() => Number(route.params.id) || null)
+const showErrors = computed(() => state.value === 'error')
+const authTab = computed(() => {
+  const current = modal.value
+  return current === 'login' || current === 'register' || current === 'forgot-password' ? current : null
 })
 
-const { count: myPostCount } = useMyPostCount()
+function changeAuthTab(tab) {
+  const query = { ...route.query }
+  if (tab) query.modal = tab
+  else delete query.modal
+  if (query.state === 'error') delete query.state
+  return router.replace({ path: route.path, query, hash: route.hash })
+}
 
-// 訂單：用 dev/zot 的 useOrders，並提供給 OrdersView 使用
-const memberOrders = useOrders()
-provide('memberOrders', memberOrders)
-
-// 議價、賣車申請：用 dev/chuan 的 API 抓數量
-const offerCount = ref(undefined)
-const tradeInCount = ref(undefined)
-
-onMounted(async () => {
-  try {
-    const result = await getMyOffers()
-    const items = Array.isArray(result) ? result : result?.data
-    offerCount.value = Array.isArray(items) ? items.length : undefined
-  } catch {
-    offerCount.value = undefined
-  }
-})
-
-onMounted(async () => {
-  try {
-    const result = await getMyTradeIns()
-    const items = Array.isArray(result) ? result : result?.data
-    tradeInCount.value = Array.isArray(items) ? items.length : undefined
-  } catch {
-    tradeInCount.value = undefined
-  }
-})
-
-const tabs = computed(() => [
-  { to: '/member/profile', label: '個人資料', icon: UserRound },
-  {
-    to: '/member/favorites',
-    label: '我的收藏',
-    icon: Heart,
-    count: loading.value || errorMessage.value ? undefined : list.value.length,
+// 議價視窗需要車輛資料：網址有車輛 id 且 modal=offer 時才向後端抓
+watch(
+  () => [route.params.id, modal.value],
+  async ([id, activeModal]) => {
+    if (!id || activeModal !== 'offer') {
+      car.value = null
+      return
+    }
+    try {
+      car.value = normalizeCar(await getCarDetail(id))
+    } catch {
+      car.value = null
+    }
   },
-  { to: '/member/reservations', label: '預約紀錄', icon: CalendarCheck },
-  { to: '/member/offers', label: '議價紀錄', icon: HandCoins, count: offerCount.value },
-  { to: '/member/trade-ins', label: '賣車申請', icon: Car, count: tradeInCount.value },
-  { to: '/member/orders', label: '我的訂單', icon: Receipt, count: memberOrders.count.value },
-  { to: '/member/posts', label: '我的文章', icon: NotebookPen, count: myPostCount.value },
-])
-const isActive = (to) => route.path.startsWith(to)
+  { immediate: true },
+)
 </script>
 
 <template>
   <AuthModal :tab="authTab" :show-errors="showErrors" @change-tab="changeAuthTab" />
   <CompleteProfileModal v-if="modal === 'complete'" @close="changeAuthTab(null)" />
   <BookingModal :open="modal === 'booking' || modal === 'booking-pick'" :car-id="modal === 'booking' ? carId : null" />
-<OfferModal v-if="car" :open="modal === 'offer'" :car="car" :show-errors="showErrors" />
+  <OfferModal v-if="car" :open="modal === 'offer'" :car="car" :show-errors="showErrors" />
 </template>

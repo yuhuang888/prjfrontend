@@ -1,5 +1,5 @@
 <script setup>
-import { computed, provide } from 'vue'
+import { computed, onMounted, provide, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { UserRound, Heart, CalendarCheck, HandCoins, Car, Receipt, NotebookPen, LogOut } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -38,6 +38,34 @@ provide('memberFavorites', {
 
 const { count: myPostCount } = useMyPostCount()
 
+// 訂單：用 dev/zot 的 useOrders，並提供給 OrdersView 使用
+const memberOrders = useOrders()
+provide('memberOrders', memberOrders)
+
+// 議價、賣車申請：用 dev/chuan 的 API 抓數量
+const offerCount = ref(undefined)
+const tradeInCount = ref(undefined)
+
+onMounted(async () => {
+  try {
+    const result = await getMyOffers()
+    const items = Array.isArray(result) ? result : result?.data
+    offerCount.value = Array.isArray(items) ? items.length : undefined
+  } catch {
+    offerCount.value = undefined
+  }
+})
+
+onMounted(async () => {
+  try {
+    const result = await getMyTradeIns()
+    const items = Array.isArray(result) ? result : result?.data
+    tradeInCount.value = Array.isArray(items) ? items.length : undefined
+  } catch {
+    tradeInCount.value = undefined
+  }
+})
+
 const tabs = computed(() => [
   { to: '/member/profile', label: '個人資料', icon: UserRound },
   {
@@ -47,9 +75,9 @@ const tabs = computed(() => [
     count: loading.value || errorMessage.value ? undefined : list.value.length,
   },
   { to: '/member/reservations', label: '預約紀錄', icon: CalendarCheck },
-  { to: '/member/offers', label: '議價紀錄', icon: HandCoins, count: offers.length },
-  { to: '/member/trade-ins', label: '賣車申請', icon: Car, count: tradeIns.length },
-  { to: '/member/orders', label: '我的訂單', icon: Receipt, count: orders.length },
+  { to: '/member/offers', label: '議價紀錄', icon: HandCoins, count: offerCount.value },
+  { to: '/member/trade-ins', label: '賣車申請', icon: Car, count: tradeInCount.value },
+  { to: '/member/orders', label: '我的訂單', icon: Receipt, count: memberOrders.count.value },
   { to: '/member/posts', label: '我的文章', icon: NotebookPen, count: myPostCount.value },
 ])
 const isActive = (to) => route.path.startsWith(to)
