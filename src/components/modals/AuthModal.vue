@@ -35,7 +35,9 @@ watch([() => props.tab, dialog], ([tab, element]) => {
     return
   }
 
-  if (element && !element.open) element.showModal()
+  // 用 show() 而不是 showModal()：showModal() 會把視窗外的東西全部鎖住，
+  // Google reCAPTCHA 的圖片挑戰是加在 body 最外層的，會被鎖住而無法點選。
+  if (element && !element.open) element.show()
   firstField.value?.focus()
 }, { flush: 'post' })
 
@@ -154,13 +156,15 @@ async function submit(event) {
 </script>
 
 <template>
+  <!-- 背景遮罩：點擊關閉視窗 -->
+  <div v-if="tab" class="fixed inset-0 z-[300] bg-black/75 backdrop-blur-sm" aria-hidden="true" @click="emit('changeTab', null)"></div>
   <dialog
     ref="dialog"
+    aria-modal="true"
     aria-labelledby="auth-title"
     :class="tab === 'register' ? 'max-w-lg' : 'max-w-md'"
-    class="m-auto w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl bg-white text-brand-black shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm"
-    @cancel.prevent="emit('changeTab', null)"
-    @click.self="emit('changeTab', null)"
+    class="fixed inset-0 z-[300] m-auto h-fit w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl bg-white p-0 text-brand-black shadow-2xl"
+    @keydown.esc.prevent="emit('changeTab', null)"
   >
     <div class="relative max-h-[inherit] overflow-y-auto p-6 sm:p-10">
       <button type="button" aria-label="關閉視窗" class="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-brand-gray text-brand-black hover:bg-gray-200" @click="emit('changeTab', null)">
