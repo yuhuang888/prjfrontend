@@ -42,9 +42,9 @@ function toggleHeroCarousel() {
 const latestPosts = ref([])
 onMounted(async () => {
   try {
-    const result = await getCarCards({ page: 1, pageSize: 6, sortBy: 'createdAt', sortOrder: 'desc' })
+    const result = await getCarCards({ page: 1, pageSize: 3, sortBy: 'createdAt', sortOrder: 'desc' })
     if (!isHomeActive) return
-    latestCars.value = (result.data ?? []).map(normalizeCar)
+    latestCars.value = (result.data ?? []).slice(0, 3).map(normalizeCar)
     heroCars.value = latestCars.value.filter((car) => primaryImage(car))
     availableCount.value = Number(result.totalCount) || 0
     updateHeroCarouselTimer()
