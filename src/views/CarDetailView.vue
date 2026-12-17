@@ -5,10 +5,11 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import SectionCard from '@/components/common/SectionCard.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import CategoryPill from '@/components/forum/CategoryPill.vue'
-import { branchById, reservations } from '@/mock'
+import { branchById } from '@/mock'
 import AlertBox from '@/components/common/AlertBox.vue'
 import { getCarDetail, normalizeCar } from '@/api/cars'
 import { getMyOffers } from '@/api/offers'
+import { getMyReservations } from '@/api/reservations'
 import { getPosts } from '@/api/posts'
 import { CAR_STATUS, DEPOSIT_RATE, FUEL_LABEL, TRANSMISSION_LABEL } from '@/constants'
 import { carNo, carTitle, depositOf, formatDate, formatDateTime, formatDisplacement, formatPhone, formatPrice, formatPriceWan } from '@/utils/format'
@@ -42,7 +43,15 @@ const favorited = computed(() => {
 
 const savingFavorite = computed(() => pendingIds.value.has(car.value?.id))
 
-const myReservation = computed(() => (isLoggedIn.value ? reservations.find((r) => r.carId === car.value?.id) : undefined))
+// 我對這台車「待確認」的預約：從後端 GET /api/reservations/my 載入
+const myReservations = ref([])
+const myReservation = computed(() => {
+  if (!isLoggedIn.value) return undefined
+  return myReservations.value.find((r) =>
+    String(r.carId) === String(car.value?.id)
+    && (r.status == null || r.status === '待確認'),
+  )
+})
 const myOffers = ref([])
 const myOffer = computed(() => {
   if (!isLoggedIn.value) return undefined
@@ -62,6 +71,19 @@ watch(() => isLoggedIn.value, async (loggedIn) => {
     myOffers.value = Array.isArray(result) ? result : result?.data ?? []
   } catch {
     myOffers.value = []
+  }
+}, { immediate: true })
+
+watch(() => isLoggedIn.value, async (loggedIn) => {
+  if (!loggedIn) {
+    myReservations.value = []
+    return
+  }
+  try {
+    const result = await getMyReservations()
+    myReservations.value = Array.isArray(result) ? result : result?.data ?? []
+  } catch {
+    myReservations.value = [] // 載入失敗就不顯示預約提示，不影響其他功能
   }
 }, { immediate: true })
 

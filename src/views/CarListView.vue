@@ -9,9 +9,10 @@ import AlertBox from '@/components/common/AlertBox.vue'
 import AppPagination from '@/components/common/AppPagination.vue'
 import { getCars, getCarCards, normalizeCar } from '@/api/cars'
 import { CAR_SORTS, FUEL_LABEL, PRICE_PRESETS, TRANSMISSION_LABEL } from '@/constants'
-import { branches } from '@/mock'
+import { getBranches } from '@/api/branches'
 
 const cars = ref([])
+const branches = ref([]) // 分店選單：從後端 GET /api/branches 載入
 const filterOptionsCars = ref([])
 const loading = ref(true)
 const error = ref('')
@@ -234,9 +235,18 @@ function resetFilters() {
   applyFilters()
 }
 
+async function fetchBranches() {
+  try {
+    branches.value = await getBranches()
+  } catch {
+    branches.value = [] // 載入失敗時只顯示「全部分店」，不影響車輛列表
+  }
+}
+
 onMounted(() => {
   fetchCars()
   fetchFilterOptions()
+  fetchBranches()
 })
 
 onBeforeUnmount(() => clearTimeout(keywordTimer))
