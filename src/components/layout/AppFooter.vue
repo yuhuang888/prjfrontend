@@ -30,8 +30,7 @@ onMounted(async () => {
             <li><RouterLink to="/cars" class="hover:text-white transition-colors">車輛列表</RouterLink></li>
               <br>
             <li><RouterLink to="/forum" class="hover:text-white transition-colors">車主論壇</RouterLink></li>
-              <br>
-            <li><button type="button" class="hover:text-white transition-colors">預約賞車</button></li>
+            <li><RouterLink :to="{ path: $route.path, query: { ...$route.query, modal: 'booking-pick' }, hash: $route.hash }" class="hover:text-white transition-colors">預約賞車</RouterLink></li>
           </ul>
         </div>
         <div class="lg:col-span-9">
