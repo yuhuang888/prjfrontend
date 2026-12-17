@@ -22,6 +22,7 @@ const routes = [
       { path: 'offers', name: 'member-offers', component: () => import('@/views/member/OffersView.vue'), meta: { title: '議價紀錄' } },
       { path: 'trade-ins', name: 'member-tradeins', component: () => import('@/views/member/TradeInsView.vue'), meta: { title: '賣車申請' } },
       { path: 'trade-ins/new', name: 'member-tradein-new', component: () => import('@/views/member/TradeInFormView.vue'), meta: { title: '賣車申請' } },
+      { path: 'trade-ins/:id/edit', name: 'member-tradein-edit', component: () => import('@/views/member/TradeInFormView.vue'), props: true, meta: { title: '修改賣車申請' } },
       { path: 'orders', name: 'member-orders', component: () => import('@/views/member/OrdersView.vue'), meta: { title: '我的訂單' } },
       { path: 'posts', name: 'member-posts', component: () => import('@/views/member/MyPostsView.vue'), meta: { title: '我的文章' } },
     ],

@@ -1,30 +1,57 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { currentMember } from '@/composables/useAuth'
 import { useFavorites } from '@/composables/useFavorites'
-import { ArrowRight, Award, CarFront, MessageSquare } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Award, CarFront, MessageSquare, Pause, Play } from 'lucide-vue-next'
 import CarCard from '@/components/car/CarCard.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
 import { photo } from '@/mock'
 import { getCarCards, normalizeCar } from '@/api/cars'
 import { getPosts } from '@/api/posts'
 import { CATEGORY_LABEL } from '@/constants'
-import { formatDate } from '@/utils/format'
+import { formatDate, primaryImage } from '@/utils/format'
 
 const latestCars = ref([])
+const heroCars = ref([])
+const heroImageIndex = ref(0)
+const heroCarsError = ref('')
+const heroCarouselPaused = ref(false)
 const availableCount = ref(0)
 const carsLoading = ref(true)
 const carsError = ref('')
-const fuelTabs = [['', '全部'], ['Gasoline', '汽油'], ['Hybrid', '油電'], ['Electric', '電動'], ['Diesel', '柴油']]
+let heroCarouselTimer
+let isHomeActive = true
+
+function moveHeroImage(step) {
+  if (heroCars.value.length < 2) return
+  heroImageIndex.value = (heroImageIndex.value + step + heroCars.value.length) % heroCars.value.length
+}
+
+function updateHeroCarouselTimer() {
+  clearInterval(heroCarouselTimer)
+  if (heroCars.value.length < 2 || heroCarouselPaused.value) return
+  heroCarouselTimer = setInterval(() => moveHeroImage(1), 5000)
+}
+
+function toggleHeroCarousel() {
+  heroCarouselPaused.value = !heroCarouselPaused.value
+  updateHeroCarouselTimer()
+}
+
 // 車主論壇最新討論：GET /api/posts?pageSize=3
 const latestPosts = ref([])
 onMounted(async () => {
   try {
-    const result = await getCarCards({ page: 1, pageSize: 6, sortBy: 'createdAt', sortOrder: 'desc' })
-    latestCars.value = (result.data ?? []).map(normalizeCar)
+    const result = await getCarCards({ page: 1, pageSize: 3, sortBy: 'createdAt', sortOrder: 'desc' })
+    if (!isHomeActive) return
+    latestCars.value = (result.data ?? []).slice(0, 3).map(normalizeCar)
+    heroCars.value = latestCars.value.filter((car) => primaryImage(car))
     availableCount.value = Number(result.totalCount) || 0
+    updateHeroCarouselTimer()
   } catch (cause) {
     carsError.value = cause.message || '載入最新上架車輛失敗，請稍後再試。'
+    heroCarsError.value = cause.message || '載入車輛主圖失敗，請稍後再試。'
+    return
   } finally {
     carsLoading.value = false
   }
@@ -35,6 +62,10 @@ onMounted(async () => {
   } catch {
     latestPosts.value = [] // 載入失敗就不顯示，不影響首頁其他區塊
   }
+})
+onUnmounted(() => {
+  isHomeActive = false
+  clearInterval(heroCarouselTimer)
 })
 const {
   favoriteIds,
@@ -55,22 +86,32 @@ const stats = [
   <main>
     <!-- 主視覺 -->
     <section class="relative w-full min-h-[88vh] lg:min-h-[92vh] flex items-center pt-20 overflow-hidden bg-brand-black">
-      <img :src="photo(2, 2000)" alt="" class="absolute inset-0 w-full h-full object-cover" />
+      <img :src="heroCars.length ? primaryImage(heroCars[heroImageIndex]) : photo(2, 2000)" alt="" class="absolute inset-0 w-full h-full object-cover" />
       <div class="absolute inset-0 bg-gradient-to-b md:bg-gradient-to-r from-brand-black/90 via-brand-black/60 to-brand-black/20"></div>
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16 md:py-24">
         <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-medium tracking-widest text-gray-200 uppercase mb-6">
-            <span class="w-2 h-2 rounded-full bg-brand-accent"></span>PRE-OWNED CARS · 3 BRANCHES
-          </div>
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.18] mb-6">
             駕馭非凡，<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-200 to-gray-400">嚴選每一哩信任</span>
           </h1>
-          <p class="text-base sm:text-lg text-gray-300 font-light leading-relaxed mb-10 max-w-xl">台北、台中、高雄三家分店的二手車，線上看車況、預約賞車、議價，喜歡就直接付訂保留。</p>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
             <RouterLink to="/cars" class="inline-flex items-center justify-center gap-3 bg-white text-brand-black hover:bg-gray-100 font-semibold px-8 py-4 rounded-xl shadow-lg transition-all">看全部車輛<ArrowRight class="w-4 h-4" /></RouterLink>
             <RouterLink to="/?modal=booking-pick" class="inline-flex items-center justify-center gap-3 text-white border border-white/40 hover:border-white hover:bg-white/10 font-medium px-8 py-4 rounded-xl transition-all">預約賞車</RouterLink>
           </div>
+          <p v-if="heroCarsError" role="status" class="mt-4 text-sm text-gray-300">{{ heroCarsError }}</p>
         </div>
+      </div>
+      <div v-if="heroCars.length > 1" class="absolute bottom-6 right-6 z-10 flex items-center gap-2 text-white">
+        <span class="rounded-full bg-black/50 px-3 py-2 text-xs font-medium tabular-nums">{{ heroImageIndex + 1 }} / {{ heroCars.length }}</span>
+        <button type="button" aria-label="上一張車輛主圖" class="rounded-full bg-black/50 p-2.5 hover:bg-black/70 transition-colors" @click="moveHeroImage(-1)">
+          <ArrowLeft class="w-4 h-4" />
+        </button>
+        <button type="button" :aria-label="heroCarouselPaused ? '播放輪播' : '暫停輪播'" class="rounded-full bg-black/50 p-2.5 hover:bg-black/70 transition-colors" @click="toggleHeroCarousel">
+          <Play v-if="heroCarouselPaused" class="w-4 h-4" />
+          <Pause v-else class="w-4 h-4" />
+        </button>
+        <button type="button" aria-label="下一張車輛主圖" class="rounded-full bg-black/50 p-2.5 hover:bg-black/70 transition-colors" @click="moveHeroImage(1)">
+          <ArrowRight class="w-4 h-4" />
+        </button>
       </div>
     </section>
 
@@ -81,12 +122,6 @@ const stats = [
           <div>
             <p class="text-xs font-bold tracking-[0.25em] text-brand-accent uppercase mb-2">NEW ARRIVALS</p>
             <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">最新上架車輛</h2>
-            <p class="text-gray-600 mt-2 text-sm sm:text-base">點擊卡片查看車況說明、預約賞車或線上付訂。</p>
-          </div>
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist">
-            <button v-for="([key, label], i) in fuelTabs" :key="key" type="button" role="tab" :aria-selected="i === 0"
-              :class="i === 0 ? 'bg-brand-black text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-200'"
-              class="px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all">{{ label }}</button>
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -156,7 +191,6 @@ const stats = [
           <div>
             <p class="text-xs font-bold tracking-[0.25em] text-brand-accent uppercase mb-2">OWNERS COMMUNITY</p>
             <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">車主論壇最新討論</h2>
-            <p class="text-gray-400 mt-2 text-sm sm:text-base">買車前的疑問、開過的心得與保養紀錄，看看其他車主怎麼說。</p>
           </div>
           <RouterLink to="/forum" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white hover:text-brand-black text-sm font-semibold transition-colors self-start sm:self-auto">前往車主論壇<ArrowRight class="w-4 h-4" /></RouterLink>
         </div>

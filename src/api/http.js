@@ -56,14 +56,15 @@ export async function request(url, { method = 'GET', query, json, body } = {}) {
   const init = { method, headers: { Accept: 'application/json' } }
   const path = url.split('?')[0]
 
-  // 需登入的 API：會員、收藏、預約、訂單、論壇（/api/posts）
+  // 需登入的 API：會員、收藏、預約、議價、訂單、賣車申請、論壇（/api/posts）
   const isMemberApi =
     (path.startsWith('/api/UsersJwt/') && !['/api/UsersJwt/login', '/api/UsersJwt/google'].includes(path)) ||
     path === '/api/UserFavorites' ||
     path.startsWith('/api/UserFavorites/') ||
     path.startsWith('/api/reservations') ||
-    path === '/api/orders' ||
-    path.startsWith('/api/orders/') ||
+    path.startsWith('/api/offers') ||
+    path.startsWith('/api/orders') ||
+    path.startsWith('/api/tradeinrequests') ||
     path.startsWith('/api/posts')
 
   const hadMember = !!currentMember.value
