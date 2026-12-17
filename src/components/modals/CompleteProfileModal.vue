@@ -58,7 +58,7 @@ async function submit(event) {
     <ModalHeader kicker="GOOGLE 會員" title="完成會員註冊" description="請補齊聯絡資料，日後可直接使用 Google 登入。" />
     <p v-if="error" role="alert" class="mb-4 text-sm text-red-700">{{ error }}</p>
     <button v-if="!profile && error" class="underline" @click="load">重新載入</button>
-    <p v-else-if="!profile" role="status">正在載入會員資料…</p>
+    <p v-else-if="!profile" role="status"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">正在載入會員資料…</span></p>
     <form v-else class="space-y-4" @submit.prevent="submit">
       <div class="rounded-xl bg-brand-gray p-4 text-sm break-all">
         <p class="form-label">Google 已驗證的 Email</p>{{ profile.email }}
@@ -87,7 +87,7 @@ async function submit(event) {
         我已閱讀並同意服務條款與個人資料蒐集聲明
       </label>
       <button type="submit" :disabled="submitting" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm disabled:opacity-50">
-        {{ submitting ? '儲存中…' : '完成註冊' }}
+        完成註冊
       </button>
     </form>
   </BaseModal>

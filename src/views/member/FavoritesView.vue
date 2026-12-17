@@ -24,7 +24,7 @@ const {
       {{ removeError }}
     </p>
     <p v-if="loading" class="py-8 text-gray-500" role="status">
-      正在載入收藏清單…
+      <span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">正在載入收藏清單…</span>
     </p>
 
     <div v-else-if="errorMessage" class="py-8" role="alert">
@@ -77,7 +77,7 @@ const {
                 class="px-3 py-2 rounded-xl border border-gray-200 hover:border-brand-accent hover:text-brand-accent text-xs font-semibold text-gray-600 disabled:opacity-50"
                 @click="handleRemove(car.id)"
               >
-                {{ removingIds.has(car.id) ? '移除中…' : '移除' }}
+                移除
               </button>
               <RouterLink :to="`/cars/${car.id}`" class="px-4 py-2 rounded-xl bg-brand-black hover:bg-brand-accent text-white text-xs font-semibold">查看</RouterLink>
             </div>

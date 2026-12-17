@@ -48,7 +48,7 @@ defineExpose({ reset: () => { text.value = '' } })
       <div class="flex items-center gap-2">
         <button v-if="mode !== 'new'" type="button" :disabled="busy" class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100" @click="emit('cancel')">取消</button>
         <button type="submit" :disabled="!text.trim() || busy" class="px-5 py-2 rounded-xl bg-brand-black hover:bg-brand-accent disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors">
-          {{ busy ? '送出中…' : mode === 'edit' ? '儲存' : mode === 'reply' ? '送出回覆' : '送出留言' }}
+          {{ mode === 'edit' ? '儲存' : mode === 'reply' ? '送出回覆' : '送出留言' }}
         </button>
       </div>
     </div>

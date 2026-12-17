@@ -4,7 +4,10 @@ export const getMyOrders = () => request('/api/orders/my-orders')
 export const getOrder = (id) => request(`/api/orders/${id}`)
 
 export const createOrder = (carId, expectedAmount) =>
-  request('/api/orders', { method: 'POST', json: { carId, expectedAmount } })
+  request('/api/orders', { method: 'POST', json: { carId, expectedAmount, requireSandbox: true } })
+
+export const resumePayment = (id) =>
+  request(`/api/orders/${id}/checkout`, { method: 'POST' })
 
 export const refreshPayment = (id) =>
   request(`/api/orders/${id}/refresh`, { method: 'POST' })

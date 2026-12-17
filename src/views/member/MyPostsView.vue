@@ -76,7 +76,7 @@ async function doDelete() {
     <template #action>
       <RouterLink to="/forum/new" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white text-sm font-semibold self-start"><PenSquare class="w-4 h-4" />發表文章</RouterLink>
     </template>
-    <div v-if="loading && !posts.length" class="py-16 text-center text-sm text-gray-400">載入中…</div>
+    <div v-if="loading && !posts.length" class="py-16 text-center text-sm text-gray-400"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">載入中…</span></div>
     <div v-else-if="error" class="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-100 text-sm text-red-800" role="alert">
       <AlertCircle class="w-5 h-5 shrink-0 text-brand-accent" />文章載入失敗：{{ error }}
       <button type="button" class="ml-auto px-4 py-1.5 rounded-lg bg-white border border-red-200 text-xs font-semibold hover:bg-red-100" @click="load">重新載入</button>

@@ -89,8 +89,8 @@ defineExpose({ token, reset })
 <template>
   <div class="text-sm">
     <div ref="container" class="flex justify-center"></div>
-    <p v-if="!siteKey" role="alert" class="form-error">尚未設定 reCAPTCHA 網站金鑰，暫時無法使用密碼登入。</p>
-    <p v-else-if="pending" role="status">正在載入人機驗證…</p>
+    <p v-if="!siteKey" role="alert" class="form-error">暫時無法使用密碼登入，請稍後再試。</p>
+    <p v-else-if="pending" role="status"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">正在載入人機驗證…</span></p>
     <p v-else-if="error" role="alert" class="form-error">
       {{ error }}
       <button type="button" class="underline" @click="retry">重試</button>

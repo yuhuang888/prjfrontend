@@ -188,7 +188,7 @@ watch(() => props.id, async () => {
 
 <template>
   <main class="pt-20 min-h-screen">
-    <div v-if="loading" class="py-32 text-center text-sm text-gray-400">載入中…</div>
+    <div v-if="loading" class="py-32 text-center text-sm text-gray-400"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">載入中…</span></div>
 
     <template v-else-if="loadError">
       <PageBreadcrumb :items="[{ label: '首頁', to: '/' }, { label: '車主論壇', to: '/forum' }]" :back="{ label: '返回車主論壇', to: '/forum' }" />

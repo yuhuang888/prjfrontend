@@ -1,68 +1,35 @@
 <script setup>
-import { CreditCard, ChevronRight, LoaderCircle, ShieldCheck, Wifi } from 'lucide-vue-next'
+import { Timer, ShieldCheck, Calculator, ExternalLink } from 'lucide-vue-next'
 import { useDeposit } from '@/composables/useDeposit'
 import BaseModal from '@/components/common/BaseModal.vue'
+import ModalHeader from '@/components/common/ModalHeader.vue'
 import CarSummary from '@/components/car/CarSummary.vue'
 import { DEPOSIT_RATE } from '@/constants'
-import { depositOf, formatPrice, carTitle } from '@/utils/format'
-
-const { step, approved, checkout } = useDeposit()
+import { depositOf, formatPrice } from '@/utils/format'
+const { checkout, submitting, error } = useDeposit()
 defineEmits(['close'])
-defineProps({ open: Boolean, car: { type: Object, required: true } })
+defineProps({ open: { type: Boolean, required: true }, car: { type: Object, required: true } })
 </script>
 
 <template>
-  <BaseModal :open="open" @close="$emit('close')">
-    <div class="text-emerald-800 text-xs font-bold tracking-widest flex gap-2 items-center mb-5">
-      <ShieldCheck class="w-4" /> 綠界金流 · 不會扣款或保留車輛
-    </div>
-    <ol class="grid grid-cols-3 gap-2 mb-6 text-xs font-semibold">
-      <li v-for="(label, i) in ['確認訂金', '信用卡付款', '授權結果']" :key="label"
-        class="border-t-4 pt-2" :class="i < step ? 'border-emerald-600 text-emerald-800' : 'text-gray-400'">
-        0{{ i + 1 }}　{{ label }}
-      </li>
-    </ol>
-    <div v-if="step === 3" role="status" class="text-center py-16">
-      <LoaderCircle class="animate-spin text-emerald-600 w-12 h-12 mx-auto mb-5" />
-      <h2 class="font-bold text-xl">正在請求銀行授權…</h2>
-      <p class="text-gray-500 mt-3">{{ carTitle(car) }} · {{ formatPrice(depositOf(car)) }}</p>
-    </div>
-    <template v-else>
-      <div v-if="step === 1" class="space-y-5">
-        <h2 class="font-bold text-2xl">確認車輛與訂金</h2>
-        <CarSummary :car="car" />
-        <p class="text-sm text-gray-600">車輛售價 {{ formatPrice(car.sellingPrice) }} × 訂金比例 {{ DEPOSIT_RATE * 100 }}%</p>
+  <BaseModal :open="open" @close="!submitting && $emit('close')">
+    <ModalHeader kicker="線上付訂" title="付訂保留這台車"  />
+    <div class="space-y-5">
+      <CarSummary :car="car" />
+      <div class="rounded-2xl border border-gray-200 divide-y divide-gray-100 text-sm">
+        <div class="flex justify-between px-5 py-3.5"><span class="text-gray-500">車輛售價</span><span class="font-semibold">{{ formatPrice(car.sellingPrice) }}</span></div>
+        <div class="flex justify-between px-5 py-3.5"><span class="text-gray-500">訂金比例</span><span class="font-semibold">{{ DEPOSIT_RATE * 100 }}%</span></div>
+        <div class="flex justify-between items-baseline px-5 py-4 bg-brand-gray/60"><span class="font-semibold">應付訂金</span><span class="text-2xl font-bold text-brand-accent">{{ formatPrice(depositOf(car)) }}</span></div>
       </div>
-      <div v-else class="space-y-4">
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-950 text-white p-5 shadow-lg">
-          <div class="absolute w-72 h-72 rounded-full border-[36px] border-white/10 -right-28 -top-20"></div>
-          <div class="flex justify-between font-bold"><span>好車行　｜　展示卡</span><Wifi class="rotate-90" /></div>
-          <div class="my-5 font-mono sm:text-xl tracking-widest">•••• •••• •••• 0428</div>
-          <div class="flex justify-between text-xs tracking-widest"><span>DEMO ONLY</span><b>VISA</b></div>
-        </div>
-        <p class="text-sm">{{ carTitle(car) }} · 信用卡一次付清</p>
-        <fieldset>
-          <legend class="text-gray-500 text-xs mb-2">選擇模擬授權結果</legend>
-          <div class="flex gap-2">
-            <label v-for="ok in [true, false]" :key="String(ok)" class="flex-1 text-center border rounded-xl py-3 text-sm cursor-pointer"
-              :class="approved === ok ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : ''">
-              <input type="radio" v-model="approved" :value="ok" class="accent-emerald-700 mr-1" />
-              {{ ok ? '授權成功' : '授權失敗' }}
-            </label>
-          </div>
-        </fieldset>
-      </div>
-      <div class="flex items-center justify-between border-t mt-5 py-5">
-        <b>應付訂金</b><strong class="text-2xl">{{ formatPrice(depositOf(car)) }}</strong>
-      </div>
-      <button type="button" class="w-full p-4 rounded-xl text-white font-bold flex items-center justify-center gap-2"
-        :class="step === 1 ? 'bg-brand-accent hover:bg-red-800' : 'bg-emerald-700 hover:bg-emerald-800'"
-        @click="step === 1 ? step = 2 : checkout(car)">
-        <CreditCard class="w-5" />{{ step === 1 ? '前往綠界付款' : '確認付款' }}<ChevronRight class="w-4" />
+      <ul class="space-y-2 text-sm text-gray-600">
+        <li class="flex gap-2"><Timer class="w-4 h-4 text-brand-accent shrink-0 mt-0.5" /><span>建立訂單後，車輛會暫時保留 <b class="text-brand-black">15 分鐘</b>，請在時間內完成付款。</span></li>
+        <li class="flex gap-2"><ShieldCheck class="w-4 h-4 text-brand-accent shrink-0 mt-0.5" />付款頁面由綠界科技提供，好車行不會取得你的信用卡資料。</li>
+        <li class="flex gap-2"><Calculator class="w-4 h-4 text-brand-accent shrink-0 mt-0.5" />訂金金額由系統依售價計算。</li>
+      </ul>
+      <p v-if="error" role="alert" class="text-sm text-red-700">{{ error }}</p>
+      <button type="button" :disabled="submitting" @click="checkout(car)" class="disabled:opacity-60 w-full py-4 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-lg flex items-center justify-center gap-2">
+        前往綠界金流付款<ExternalLink class="w-4 h-4" />
       </button>
-      <button class="w-full text-sm text-gray-600 mt-4" @click="step === 1 ? $emit('close') : step = 1">
-        {{ step === 1 ? '取消付訂' : '返回確認訂金' }}
-      </button>
-    </template>
+    </div>
   </BaseModal>
 </template>

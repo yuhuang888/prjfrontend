@@ -260,7 +260,7 @@ onMounted(() => {
         <p v-if="favoriteError" role="alert" class="mb-3 text-sm text-red-600">
           {{ favoriteError }}
         </p>
-        <p v-if="loading" class="py-12 text-center text-sm text-gray-500">正在載入車輛資料…</p>
+        <p v-if="loading" class="py-12 text-center text-sm text-gray-500"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">正在載入車輛資料…</span></p>
         <AlertBox v-else-if="error">{{ error }}</AlertBox>
         <div v-else-if="cars.length" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           <CarCard

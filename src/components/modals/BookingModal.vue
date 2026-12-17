@@ -8,7 +8,7 @@ import CarSummary from '@/components/car/CarSummary.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
 import { getCarCards, getCarDetail, normalizeCar } from '@/api/cars'
 import { createReservation } from '@/api/reservations'
-import { currentMember } from '@/composables/useAuth'
+import { currentMember, getAccessToken } from '@/composables/useAuth'
 import { carTitle } from '@/utils/format'
 
 const props = defineProps({ open: { type: Boolean, required: true }, carId: { type: Number, default: null } })
@@ -61,7 +61,7 @@ async function submitReservation() {
   error.value = ''
   success.value = ''
 
-  if (!sessionStorage.getItem('accessToken')) {
+  if (!getAccessToken()) {
     error.value = '請先登入會員，再送出預約。'
     return
   }
@@ -111,7 +111,7 @@ function closeModal() {
           </select>
           <ChevronDown class="w-4 h-4 text-gray-500 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
-        <p class="form-hint">{{ loadingCars ? '正在載入上架車輛…' : '只會列出目前上架中的車輛' }}</p>
+        <p class="form-hint">只會列出目前上架中的車輛</p>
       </div>
       <div>
         <label for="bk-date" class="form-label">希望的日期與時間 <span class="text-brand-accent">*</span></label>
@@ -130,7 +130,7 @@ function closeModal() {
       <AlertBox v-if="error">{{ error }}</AlertBox>
       <p v-if="success" role="status" class="p-3 rounded-xl bg-green-50 text-green-700 text-sm">{{ success }}</p>
       <button type="submit" :disabled="loadingCars || submitting || Boolean(success)" class="w-full py-4 rounded-xl bg-brand-accent hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors shadow-lg">
-        {{ submitting ? '送出中…' : success ? '已送出預約' : '送出預約' }}
+        {{ success ? '已送出預約' : '送出預約' }}
       </button>
     </form>
   </BaseModal>

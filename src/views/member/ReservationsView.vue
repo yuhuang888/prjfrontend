@@ -88,7 +88,7 @@ async function confirmCancellation() {
     </template>
     <AlertBox v-if="error" class="mb-4">{{ error }}</AlertBox>
     <p v-if="successMessage" role="status" class="mb-4 text-sm text-green-700">{{ successMessage }}</p>
-    <div v-if="loading" class="py-8 text-sm text-gray-500">正在載入預約紀錄…</div>
+    <div v-if="loading" class="py-8 text-sm text-gray-500"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">正在載入預約紀錄…</span></div>
     <p v-else-if="!reservations.length && !error" class="py-8 text-sm text-gray-500">目前沒有預約紀錄。</p>
     <div v-else-if="reservations.length" class="divide-y divide-gray-100">
       <div v-for="r in reservations" :key="r.id" class="py-5 first:pt-0 last:pb-0 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">

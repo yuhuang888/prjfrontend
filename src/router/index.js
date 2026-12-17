@@ -1,5 +1,5 @@
 import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
-import { currentMember } from '@/composables/useAuth'
+import { getAccessToken } from '@/composables/useAuth'
 import HomeView from '@/views/HomeView.vue'
 
 const routes = [
@@ -44,7 +44,8 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  if (to.meta.requiresAuth && !currentMember.value) {
+  const memberModal = ['deposit', 'complete'].includes(to.query.modal)
+  if ((to.meta.requiresAuth || memberModal) && !getAccessToken()) {
     return { path: '/', query: { modal: 'login' }, replace: true }
   }
 })

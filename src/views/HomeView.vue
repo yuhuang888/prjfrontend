@@ -93,7 +93,7 @@ const stats = [
           <p v-if="favoriteError" role="alert" class="mb-3 text-sm text-red-600">
             {{ favoriteError }}
           </p>
-          <p v-if="carsLoading" class="col-span-full py-12 text-center text-gray-500">載入最新上架車輛中…</p>
+          <p v-if="carsLoading" class="col-span-full py-12 text-center text-gray-500"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">載入最新上架車輛中…</span></p>
           <AlertBox v-else-if="carsError" class="col-span-full">{{ carsError }}</AlertBox>
           <template v-else-if="latestCars.length">
             <CarCard
