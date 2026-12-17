@@ -1,6 +1,6 @@
 <script setup>
 // 右下角的小助手：按鈕打開對話框，問題送到後端 RAG，回答附上引用來源
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { askAssistant } from '@/api/assistant'
 
 const MAX_LENGTH = 200
@@ -12,16 +12,27 @@ const listEl = ref(null)
 
 // 每則訊息：{ role: 'user' | 'assistant', text: string, sources?: [] }
 const messages = ref([
-  { role: 'assistant', text: '你好，我是好車行小助手，可以問我議價、預約、分店或車主分享的問題。', sources: [] },
+  { role: 'assistant', text: '你好，我是好車行小助手！可以問我預約、議價、付訂、分店資訊、車主分享，也可以請我幫你找車。', sources: [] },
 ])
+
+// 建議問題：點了直接送出，都是知識庫確定答得出來的
+const SUGGESTIONS = [
+  '怎麼預約看車？',        // FAQ
+  '預算 80 萬有推薦的車嗎？', // search_cars 查車
+  '臺北總店的營業時間？',  // 分店資料
+]
+
+// 還沒開始對話（只有歡迎訊息）時才顯示建議問題
+const showSuggestions = computed(() => messages.value.length === 1 && !loading.value)
 
 async function scrollToBottom() {
   await nextTick()
   if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight
 }
 
-async function send() {
-  const question = input.value.trim()
+// 送出問題：沒有傳入文字時用輸入框的內容；點建議問題時傳入那一題
+async function send(text) {
+  const question = (text ?? input.value).trim()
   if (!question || loading.value) return
 
   messages.value.push({ role: 'user', text: question })
@@ -79,18 +90,31 @@ const isInternal = (url) => url.startsWith('/')
           </div>
         </div>
 
+        <!-- 建議問題 -->
+        <div v-if="showSuggestions" class="flex flex-col items-start gap-2 pt-1">
+          <button
+            v-for="q in SUGGESTIONS"
+            :key="q"
+            type="button"
+            class="px-3 py-1.5 rounded-full border border-brand-accent/40 bg-white text-xs font-medium text-brand-accent hover:bg-brand-accent hover:text-white transition-colors"
+            @click="send(q)"
+          >
+            {{ q }}
+          </button>
+        </div>
+
         <div v-if="loading" class="flex justify-start">
           <div class="rounded-2xl px-3.5 py-2.5 text-sm bg-white border border-gray-200 text-gray-400">思考中…</div>
         </div>
       </div>
 
-      <form class="flex items-center gap-2 p-3 border-t border-gray-200 bg-white" @submit.prevent="send">
+      <form class="flex items-center gap-2 p-3 border-t border-gray-200 bg-white" @submit.prevent="send()">
         <input
           v-model="input"
           :maxlength="MAX_LENGTH"
           :disabled="loading"
           class="form-input !py-2"
-          placeholder="輸入問題，例如：出價可以高於售價嗎"
+          placeholder="有什麼問題需要小助手嗎？"
         />
         <button
           type="submit"
