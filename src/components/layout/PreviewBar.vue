@@ -12,7 +12,7 @@ const groups = [
 </script>
 
 <template>
-  <div class="fixed bottom-0 left-0 right-0 z-[200] max-h-[40vh] overflow-y-auto bg-[#222]/95 backdrop-blur text-xs px-4 py-2 space-y-1.5 shadow-2xl">
+  <div v-if="!['deposit', 'complete'].includes(route.query.modal)" class="fixed bottom-0 left-0 right-0 z-[200] max-h-[40vh] overflow-y-auto bg-[#222]/95 backdrop-blur text-xs px-4 py-2 space-y-1.5 shadow-2xl">
     <div v-for="[title, links] in groups" :key="title" class="flex flex-wrap items-center gap-1.5">
       <span class="w-10 text-gray-400">{{ title }}</span>
       <RouterLink

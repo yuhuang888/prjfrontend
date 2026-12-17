@@ -23,6 +23,10 @@ export function getProfile() {
   return request(`${usersApi}/me`, { method: 'GET' })
 }
 
+export function completeProfile(data) {
+  return request(`${usersApi}/complete-profile`, { method: 'PUT', json: data })
+}
+
 export function updateProfile(data) {
   return request(`${usersApi}/Edit`, {
     method: 'PUT',

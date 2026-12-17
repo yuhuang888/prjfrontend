@@ -28,7 +28,7 @@ const routes = [
     ],
   },
   { path: '/reset-password', name: 'reset-password', component: () => import('@/views/member/ResetPassword.vue') },
-  { path: '/payment/result', name: 'payment-result', component: () => import('@/views/PaymentResultView.vue') },
+  { path: '/payment/result', name: 'payment-result', meta: { requiresAuth: true }, component: () => import('@/views/PaymentResultView.vue') },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
 ]
 
