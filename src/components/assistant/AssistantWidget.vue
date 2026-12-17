@@ -1,6 +1,6 @@
 <script setup>
 // 右下角的小助手：按鈕打開對話框，問題送到後端 RAG，回答附上引用來源
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { askAssistant } from '@/api/assistant'
 
 const MAX_LENGTH = 200
@@ -24,6 +24,49 @@ const SUGGESTIONS = [
 
 // 還沒開始對話（只有歡迎訊息）時才顯示建議問題
 const showSuggestions = computed(() => messages.value.length === 1 && !loading.value)
+
+// 右下角按鈕的三個點：進頁面 3 秒後先跳一次，之後每 7 秒跳一次，每次跳 2 秒
+// 使用者點開過一次就不再跳
+const FIRST_BOUNCE_DELAY = 3000
+const BOUNCE_INTERVAL = 7000
+const BOUNCE_DURATION = 2000
+
+const bouncing = ref(false)
+const hasOpened = ref(false)
+let firstTimer
+let intervalTimer
+let stopTimer
+
+function bounceOnce() {
+  if (open.value || hasOpened.value) return
+  bouncing.value = true
+  stopTimer = setTimeout(() => {
+    bouncing.value = false
+  }, BOUNCE_DURATION)
+}
+
+onMounted(() => {
+  firstTimer = setTimeout(() => {
+    bounceOnce()
+    intervalTimer = setInterval(bounceOnce, BOUNCE_INTERVAL)
+  }, FIRST_BOUNCE_DELAY)
+})
+
+// 點開過一次：記下來，並停止所有計時器
+watch(open, (isOpen) => {
+  if (!isOpen) return
+  hasOpened.value = true
+  bouncing.value = false
+  clearTimeout(firstTimer)
+  clearInterval(intervalTimer)
+  clearTimeout(stopTimer)
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(firstTimer)
+  clearInterval(intervalTimer)
+  clearTimeout(stopTimer)
+})
 
 async function scrollToBottom() {
   await nextTick()
@@ -104,7 +147,10 @@ const isInternal = (url) => url.startsWith('/')
         </div>
 
         <div v-if="loading" class="flex justify-start">
-          <div class="rounded-2xl px-3.5 py-2.5 text-sm bg-white border border-gray-200 text-gray-400">思考中…</div>
+          <!-- 等待回答：三個點依序跳動（animation-delay 錯開） -->
+          <div class="flex items-center gap-1 rounded-2xl px-4 py-3.5 bg-white border border-gray-200" role="status" aria-label="小助手思考中">
+            <span v-for="d in [0, 150, 300]" :key="d" class="w-2 h-2 rounded-full bg-gray-400 animate-bounce" :style="{ animationDelay: d + 'ms' }"></span>
+          </div>
         </div>
       </div>
 
@@ -133,7 +179,16 @@ const isInternal = (url) => url.startsWith('/')
       :aria-label="open ? '關閉小助手' : '打開小助手'"
       @click="open = !open"
     >
-      {{ open ? '✕' : '💬' }}
+      <span v-if="open">✕</span>
+      <!-- 還沒打開時：三個白點，每隔一段時間依序跳動，吸引使用者點開 -->
+      <span v-else class="flex items-center justify-center gap-1">
+        <span
+          v-for="d in [0, 150, 300]"
+          :key="d"
+          :class="['w-2 h-2 rounded-full bg-white', bouncing ? 'motion-safe:animate-bounce' : '']"
+          :style="{ animationDelay: d + 'ms' }"
+        ></span>
+      </span>
     </button>
   </div>
 </template>
