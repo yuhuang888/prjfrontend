@@ -57,11 +57,6 @@ export const offers = [{ id: 2, carId: 9, offerPrice: 1480000, status: 'Pending'
 export const tradeIns = [
   { id: 1, brand: 'Toyota', model: 'Yaris 1.5', productionYear: 2016, mileage: 88000, expectedPrice: 280000, status: 'Pending', imageUrls: [photo(5, 300), photo(6, 300), photo(7, 300)], createdAt: '2026-11-20T01:00:00Z' },
 ]
-export const orders = [
-  { orderNo: 'HC2026112800012', carId: 14, depositAmount: 67500, paymentStatus: 'Pending', paymentMethod: null, createdAt: '2026-11-28T02:00:00Z', expiresAt: '2026-11-28T02:15:00Z', paidAt: null },
-  { orderNo: 'HC2026111500007', carId: 8, depositAmount: 72500, paymentStatus: 'Paid', paymentMethod: '信用卡', createdAt: '2026-11-15T07:10:00Z', expiresAt: '2026-11-15T07:25:00Z', paidAt: '2026-11-15T07:16:00Z' },
-  { orderNo: 'HC2026110300003', carId: 12, depositAmount: 16400, paymentStatus: 'Expired', paymentMethod: null, createdAt: '2026-11-03T03:02:00Z', expiresAt: '2026-11-03T03:17:00Z', paidAt: null },
-]
 
 // ---- 論壇 ----
 const c = (id, parentId, authorId, authorName, createdAt, content, replies = []) =>

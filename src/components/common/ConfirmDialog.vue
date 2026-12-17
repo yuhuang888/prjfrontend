@@ -18,7 +18,7 @@ const emit = defineEmits(['cancel', 'confirm'])
         <p class="text-sm text-gray-500 mt-2 leading-relaxed"><slot /></p>
         <div class="grid grid-cols-2 gap-3 mt-7">
           <button type="button" :disabled="busy" class="py-3 rounded-xl border border-gray-300 hover:bg-brand-gray text-sm font-semibold disabled:opacity-50" @click="emit('cancel')">取消</button>
-          <button type="button" :disabled="busy" class="py-3 rounded-xl bg-brand-accent hover:bg-red-700 text-white text-sm font-bold disabled:opacity-60" @click="emit('confirm')">{{ busy ? '處理中…' : confirmText }}</button>
+          <button type="button" :disabled="busy" class="py-3 rounded-xl bg-brand-accent hover:bg-red-700 text-white text-sm font-bold disabled:opacity-60" @click="emit('confirm')">{{ confirmText }}</button>
         </div>
       </div>
     </div>

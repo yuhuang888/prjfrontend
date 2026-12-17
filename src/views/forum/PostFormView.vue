@@ -187,7 +187,7 @@ const crumbs = computed(() => [
   <main class="pt-20 min-h-screen">
     <PageBreadcrumb :items="crumbs" />
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
-      <div v-if="loading" class="py-24 text-center text-sm text-gray-400">載入中…</div>
+      <div v-if="loading" class="py-24 text-center text-sm text-gray-400"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">載入中…</span></div>
 
       <div v-else-if="loadError || !isLoggedIn || !isAuthor" class="bg-white rounded-2xl p-10 shadow-sm border border-gray-100 text-center">
         <component :is="loadError ? AlertCircle : Lock" class="w-10 h-10 mx-auto text-gray-300" />
@@ -264,7 +264,7 @@ const crumbs = computed(() => [
           <span class="text-xs text-gray-400">{{ post ? '發表於 ' + formatDateTime(post.createdAt) : '' }}</span>
           <div class="grid grid-cols-2 sm:flex gap-3">
             <button type="button" :disabled="saving" class="px-6 py-3 rounded-xl border border-gray-300 hover:bg-brand-gray text-sm font-semibold" @click="cancel">取消</button>
-            <button type="submit" :disabled="saving" class="px-7 py-3 rounded-xl bg-brand-accent hover:bg-red-700 disabled:opacity-60 text-white text-sm font-bold shadow-sm">{{ saving ? '送出中…' : isEdit ? '儲存變更' : '發表文章' }}</button>
+            <button type="submit" :disabled="saving" class="px-7 py-3 rounded-xl bg-brand-accent hover:bg-red-700 disabled:opacity-60 text-white text-sm font-bold shadow-sm">{{ isEdit ? '儲存變更' : '發表文章' }}</button>
           </div>
         </div>
       </form>

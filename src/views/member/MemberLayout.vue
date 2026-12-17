@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, provide, ref } from 'vue'
+import { computed, provide, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { UserRound, Heart, CalendarCheck, HandCoins, Car, Receipt, NotebookPen, LogOut } from 'lucide-vue-next'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -38,33 +38,30 @@ provide('memberFavorites', {
 
 const { count: myPostCount } = useMyPostCount()
 
-// 訂單：用 dev/zot 的 useOrders，並提供給 OrdersView 使用
 const memberOrders = useOrders()
 provide('memberOrders', memberOrders)
 
-// 議價、賣車申請：用 dev/chuan 的 API 抓數量
-const offerCount = ref(undefined)
-const tradeInCount = ref(undefined)
+// 側欄筆數獨立載入，單一 API 失敗時仍可使用其他分頁。
+function useMemberCount(load) {
+  const count = ref()
+  watch(currentMember, async (member, _, onCleanup) => {
+    count.value = undefined
+    if (!member) return
+    let active = true
+    onCleanup(() => { active = false })
+    try {
+      const result = await load()
+      const items = Array.isArray(result) ? result : result?.data
+      if (active && Array.isArray(items)) count.value = items.length
+    } catch {
+      // 由對應的明細頁顯示錯誤，側欄不顯示筆數。
+    }
+  }, { immediate: true })
+  return count
+}
 
-onMounted(async () => {
-  try {
-    const result = await getMyOffers()
-    const items = Array.isArray(result) ? result : result?.data
-    offerCount.value = Array.isArray(items) ? items.length : undefined
-  } catch {
-    offerCount.value = undefined
-  }
-})
-
-onMounted(async () => {
-  try {
-    const result = await getMyTradeIns()
-    const items = Array.isArray(result) ? result : result?.data
-    tradeInCount.value = Array.isArray(items) ? items.length : undefined
-  } catch {
-    tradeInCount.value = undefined
-  }
-})
+const offerCount = useMemberCount(getMyOffers)
+const tradeInCount = useMemberCount(getMyTradeIns)
 
 const tabs = computed(() => [
   { to: '/member/profile', label: '個人資料', icon: UserRound },

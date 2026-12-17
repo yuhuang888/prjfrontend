@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { signIn } from '@/composables/useAuth'
+import { loginExpired, signIn } from '@/composables/useAuth'
 import { X } from 'lucide-vue-next'
 import { login, register, forgotPassword, verifyGoogleCredential } from '../../api/auth.js'
 import { ApiError } from '../../api/http.js'
@@ -27,9 +27,10 @@ const title = computed(() => {
   return '會員登入'
 })
 
-watch([() => props.tab, dialog], ([tab, element]) => {
+watch([() => props.tab, dialog], ([tab, element], [previousTab]) => {
   status.value = ''
   if (!tab) {
+    if (previousTab) loginExpired.value = false
     dialog.value?.close()
     email.value = ''
     return
@@ -66,7 +67,7 @@ async function submit(event) {
     return
   }
 
-  status.value = '送出中…'
+  status.value = ''
   submitting.value = true
 
   try {
@@ -77,17 +78,21 @@ async function submit(event) {
 
     const data = Object.fromEntries(new FormData(event.currentTarget))
 
-    if (isLogin) {
-      const member = await login({
-        email: data.email,
-        password: data.password,
-        captchaToken: currentCaptcha.token,
-      })
-      signIn(member)
-      emit('changeTab', null)
-    } else {
-      status.value = await register(data)
+    const member = isLogin
+      ? await login({
+          email: data.email,
+          password: data.password,
+          captchaToken: currentCaptcha.token,
+        })
+      : await register(data)
+
+    if (!isLogin && !member?.accessToken) {
+      status.value = '註冊成功，請使用新帳號登入。'
+      return
     }
+
+    signIn(member)
+    emit('changeTab', null)
   } catch (error) {
     status.value = isLogin && error instanceof ApiError && error.status === 404
       ? '帳號或密碼錯誤'
@@ -109,7 +114,7 @@ async function submit(event) {
 
     if (!clientId) return
     if (!googleId) {
-      status.value = '無法載入 Google 登入，請確認網路與用戶端 ID 設定。'
+      status.value = '暫時無法使用 Google 登入，請稍後再試。'
       return
     }
 
@@ -118,11 +123,11 @@ async function submit(event) {
         client_id: clientId,
         callback: async (response) => {
         if (!response.credential) {
-          status.value = '未收到 Google 身分憑證'
+          status.value = 'Google 登入未完成，請再試一次。'
           return
         }
 
-    status.value = '正在驗證 Google 身分…'
+    status.value = ''
 
     try {
       const member = await verifyGoogleCredential(response.credential)
@@ -185,7 +190,8 @@ async function submit(event) {
       <!-- 登入 -->
       <form v-if="tab === 'login'" class="space-y-4" @submit.prevent="submit">
         <!-- 登入失敗不透露帳號是否存在 -->
-        <AlertBox v-if="showErrors">Email 或密碼錯誤</AlertBox>
+        <AlertBox v-if="loginExpired">登入已逾期，請重新登入。</AlertBox>
+        <AlertBox v-else-if="showErrors">Email 或密碼錯誤</AlertBox>
         <div>
           <label for="login-email" class="form-label">會員帳號（Email）</label>
           <input id="login-email" ref="firstField" v-model.trim="email" type="email" name="email" autocomplete="username" required placeholder="you@example.com" class="form-input" />
@@ -201,7 +207,7 @@ async function submit(event) {
           <button type="button" class="text-sm font-semibold text-brand-accent underline underline-offset-4" @click="emit('changeTab', 'forgot-password')">忘記密碼？</button>
         </div>
         <RecaptchaCheckbox ref="captcha" />
-        <button :disabled="submitting" type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-sm">登入</button>
+        <button :disabled="submitting" type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent disabled:opacity-60 hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-sm">登入</button>
       </form>
 
       <!-- 註冊：欄位與規則對應後端 RegisterRequest -->
@@ -213,8 +219,8 @@ async function submit(event) {
         </div>
         <div>
           <label for="reg-password" class="form-label">密碼 <span class="text-brand-accent">*</span></label>
-          <input name="password" id="reg-password" type="password" required minlength="8" maxlength="64" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,64}" autocomplete="new-password" placeholder="8–64 個字，包含英文字母與數字" :class="{ 'is-invalid': showErrors }" class="form-input" />
-          <p v-if="showErrors" class="form-error">密碼需包含英文字母與數字</p>
+          <input name="password" id="reg-password" type="password" required minlength="8" maxlength="64" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,64}" autocomplete="new-password" placeholder="8–64 個字，包含大小寫英文字母、數字與標點符號" :class="{ 'is-invalid': showErrors }" class="form-input" />
+          <p v-if="showErrors" class="form-error">密碼需包含大小寫英文字母、數字與標點符號</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -244,7 +250,7 @@ async function submit(event) {
           </label>
           <p v-if="showErrors" class="form-error">您必須同意服務條款才能註冊</p>
         </div>
-        <button :disabled="submitting" type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-sm">建立帳號</button>
+        <button :disabled="submitting" type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent disabled:opacity-60 hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-sm">建立帳號</button>
       </form>
 
       <form v-else-if="tab === 'forgot-password'" class="mt-6 space-y-4" @submit.prevent="submit">
@@ -252,7 +258,7 @@ async function submit(event) {
           <label for="reset-email" class="form-label">註冊 Email</label>
           <input id="reset-email" ref="firstField" v-model.trim="email" type="email" autocomplete="email" required placeholder="you@example.com" class="form-input" />
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-sm transition-colors">寄送重設連結</button>
+        <button :disabled="submitting" type="submit" class="w-full py-3.5 rounded-xl bg-brand-accent disabled:opacity-60 hover:bg-red-700 text-white font-bold text-sm transition-colors">寄送重設連結</button>
         <button type="button" class="w-full py-2 text-sm font-semibold underline underline-offset-4" @click="emit('changeTab', 'login')">返回登入</button>
       </form>
 

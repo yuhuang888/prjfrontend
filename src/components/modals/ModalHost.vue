@@ -28,18 +28,18 @@ function changeAuthTab(tab) {
   return router.replace({ path: route.path, query, hash: route.hash })
 }
 
-// 議價視窗需要車輛資料：網址有車輛 id 且 modal=offer 時才向後端抓
 watch(
   () => [route.params.id, modal.value],
-  async ([id, activeModal]) => {
-    if (!id || activeModal !== 'offer') {
-      car.value = null
-      return
-    }
+  async ([id, activeModal], _, onCleanup) => {
+    car.value = null
+    if (!id || activeModal !== 'offer') return
+    let cancelled = false
+    onCleanup(() => { cancelled = true })
     try {
-      car.value = normalizeCar(await getCarDetail(id))
+      const detail = await getCarDetail(id)
+      if (!cancelled) car.value = normalizeCar(detail)
     } catch {
-      car.value = null
+      if (!cancelled) car.value = null
     }
   },
   { immediate: true },

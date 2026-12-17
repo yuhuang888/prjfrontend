@@ -130,7 +130,7 @@ const specs = computed(() => [
 
 <template>
   <main class="pt-20 min-h-screen">
-    <p v-if="loading" class="max-w-7xl mx-auto px-4 py-16 text-center text-sm text-gray-500">正在載入車輛資料…</p>
+    <p v-if="loading" class="max-w-7xl mx-auto px-4 py-16 text-center text-sm text-gray-500"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">正在載入車輛資料…</span></p>
     <div v-else-if="error" class="max-w-7xl mx-auto px-4 py-8"><AlertBox>{{ error }}</AlertBox></div>
     <template v-else-if="car">
     <PageBreadcrumb :items="[{ label: '首頁', to: '/' }, { label: '車輛列表', to: '/cars' }, { label: carTitle(car) }]" :back="{ label: '返回車輛列表', to: '/cars' }" />
@@ -194,7 +194,7 @@ const specs = computed(() => [
               </div>
               <RouterLink v-else :to="`/cars/${car.id}?modal=booking`" class="w-full py-4 px-6 rounded-xl bg-brand-accent hover:bg-red-700 text-white font-bold text-base shadow-lg flex items-center justify-center gap-2.5 transition-all"><CalendarCheck class="w-5 h-5" />預約賞車</RouterLink>
               <div class="grid grid-cols-2 gap-3">
-                <RouterLink :to="{ query: { modal: isLoggedIn ? 'deposit' : 'login' } }" class="py-3 px-4 rounded-xl bg-brand-black hover:bg-gray-800 text-white font-semibold text-sm flex items-center justify-center gap-2"><CreditCard class="w-4 h-4" />模擬付訂</RouterLink>
+                <RouterLink :to="{ query: { modal: isLoggedIn ? 'deposit' : 'login' } }" class="py-3 px-4 rounded-xl bg-brand-black hover:bg-gray-800 text-white font-semibold text-sm flex items-center justify-center gap-2"><CreditCard class="w-4 h-4" />線上付訂</RouterLink>
                 <RouterLink v-if="myOffer" to="/member/offers" class="py-3 px-4 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4" />議價審核中</RouterLink>
                 <RouterLink v-else-if="!isLoggedIn" :to="`/cars/${car.id}?modal=login`" class="py-3 px-4 rounded-xl bg-white hover:bg-brand-gray border border-gray-300 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4 text-brand-accent" />我要議價</RouterLink>
                 <RouterLink v-else :to="`/cars/${car.id}?modal=offer`" class="py-3 px-4 rounded-xl bg-white hover:bg-brand-gray border border-gray-300 font-semibold text-sm flex items-center justify-center gap-2"><HandCoins class="w-4 h-4 text-brand-accent" />我要議價</RouterLink>
@@ -218,9 +218,8 @@ const specs = computed(() => [
                 :class="favorited ? 'fill-current' : 'text-brand-accent'"
                 class="w-4 h-4"
               />
-              <span v-if="savingFavorite">處理中…</span>
-              <span v-else-if="isLoggedIn && favorited === null">
-                {{ favoriteError ? '暫時無法操作收藏' : '讀取收藏狀態中…' }}
+              <span v-if="isLoggedIn && favorited === null">
+                {{ favoriteError ? '暫時無法操作收藏' : '收藏這台車' }}
               </span>
               <span v-else>{{ favorited ? '已收藏 · 取消收藏' : '收藏這台車' }}</span>
             </button>

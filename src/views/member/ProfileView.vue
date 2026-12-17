@@ -74,7 +74,7 @@ async function saveProfile(event) {
       <RouterLink v-if="me?.needsProfile" to="/member/profile?modal=complete" class="font-semibold text-brand-accent">完成會員註冊</RouterLink>
       <RouterLink v-else-if="!editing" to="/member/profile?state=edit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 hover:border-brand-black text-sm font-semibold self-start"><Pencil class="w-4 h-4" />編輯資料</RouterLink>
     </template>
-    <p v-if="loading" role="status">正在載入會員資料…</p>
+    <p v-if="loading" role="status"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">正在載入會員資料…</span></p>
     <p v-else-if="loadError || !me" role="alert">{{ loadError || '無法載入會員資料' }}</p>
     <form v-else-if="editing" class="space-y-5 max-w-xl" novalidate @submit.prevent="saveProfile">
       <div><label for="pf-name" class="form-label">姓名 <span class="text-brand-accent">*</span></label><input name="name" id="pf-name" type="text" maxlength="50" :value="me.name" class="form-input" /></div>

@@ -1,74 +1,72 @@
 import { computed, ref, watch } from 'vue'
 import { currentMember } from './useAuth'
+import { getMyOrders, getOrder, refreshPayment } from '@/api/orders'
 import { PAYMENT_STATUS } from '@/constants'
-import { depositOf, primaryImage } from '@/utils/format'
 
-// 每個會員各自保存模擬訂單。登出只清空畫面，保留本機紀錄。
-const storageKey = computed(() => {
-  const email = currentMember.value?.email?.trim()
-  return email ? 'haoche.demoOrders.v1:' + email : null
-})
-const orders = ref([])
-export const orderStorageWarning = ref('')
-
-function readOrders(key) {
-  const rows = JSON.parse(localStorage.getItem(key) ?? '[]')
-  if (!Array.isArray(rows)) throw new Error('訂單格式錯誤')
-  return rows.filter(o =>
-    typeof o?.id === 'string' && o.id.startsWith('DEMO-') &&
-    typeof o.paid === 'boolean' && Number.isFinite(o.depositAmount) &&
-    Number.isFinite(Date.parse(o.createdAt)) &&
-    (!o.paid || Number.isFinite(Date.parse(o.paidAt)))
-  )
+function withStatus(order) {
+  const key = { 已付款: 'Paid', 未付款: 'Pending', 待付款: 'Pending', 付款失敗: 'Failed', 已逾期: 'Expired' }[order.paymentStatus] ?? order.paymentStatus
+  const status = PAYMENT_STATUS[key] ?? { label: order.paymentStatus || '狀態未知', cls: 'bg-gray-100 text-gray-600' }
+  return { ...order, sandbox: order.paymentMethod === '綠界信用卡' && order.orderNo?.startsWith('HCT'), status, paid: key === 'Paid', pending: key === 'Pending' }
 }
 
-watch(storageKey, key => {
-  orders.value = []
-  orderStorageWarning.value = ''
-  if (!key) return
-  try {
-    orders.value = readOrders(key)
-  } catch {
-    orderStorageWarning.value = '無法讀取此瀏覽器的訂單紀錄。'
-  }
-}, { immediate: true, flush: 'sync' })
+function useOrderQuery(load, source) {
+  const data = ref(null)
+  const loading = ref(false)
+  const error = ref('')
+  let version = 0
 
-export function recordDemoOrder(car, paid) {
-  const now = new Date()
-  const id = 'DEMO-' + now.getTime()
-  const order = {
-    id, orderNo: id, createdAt: now.toISOString(),
-    carId: car.id, brand: car.brand, model: car.model,
-    productionYear: car.productionYear, imageUrl: primaryImage(car),
-    depositAmount: depositOf(car), paymentMethod: '綠界信用卡（模擬）',
-    paid, paidAt: paid ? now.toISOString() : null,
+  async function reload() {
+    const requestId = ++version
+    data.value = null
+    error.value = ''
+    loading.value = true
+    try {
+      if (!currentMember.value) throw new Error('請先登入會員')
+      const result = await load()
+      if (version === requestId) data.value = result
+    } catch (e) {
+      if (version === requestId) error.value = e.status === 401 ? '請重新登入會員' : e.message
+    } finally {
+      if (version === requestId) loading.value = false
+    }
   }
 
-  try {
-    const key = storageKey.value
-    if (!key) throw new Error('沒有登入會員')
-    // 寫入前重新讀取，保留其他分頁剛新增的訂單。
-    const next = [order, ...readOrders(key)]
-    localStorage.setItem(key, JSON.stringify(next))
-    orders.value = next
-    orderStorageWarning.value = ''
-  } catch {
-    orders.value.unshift(order)
-    orderStorageWarning.value = '無法儲存訂單，重新整理後可能遺失本次紀錄。'
-  }
-  return id
+  watch(source, reload, { immediate: true })
+  return { data, loading, error, reload }
 }
-
-// 樣式沿用目前的狀態設定，不寫入瀏覽器。
-const displayOrders = computed(() => orders.value.map(order => ({
-  ...order,
-  status: PAYMENT_STATUS[order.paid ? 'Paid' : 'Failed'],
-})))
 
 export function useOrders() {
-  return { orders: displayOrders, count: computed(() => orders.value.length) }
+  const { data, ...state } = useOrderQuery(async () => {
+    const list = await getMyOrders()
+    if (!Array.isArray(list)) throw new Error('無法讀取訂單清單')
+    return list.map(withStatus)
+  }, currentMember)
+  return { ...state, orders: data, count: computed(() => data.value?.length) }
 }
 
 export function useOrder(orderId) {
-  return computed(() => displayOrders.value.find(order => order.id === orderId()))
+  const notice = ref('')
+  const { data, ...state } = useOrderQuery(async () => {
+    notice.value = ''
+    const id = orderId()
+    if (typeof id !== 'string' || !/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) {
+      throw new Error('請從「我的訂單」選擇要查看的訂單')
+    }
+    let order = await getOrder(id)
+    if (!order || order.id !== Number(id)) throw new Error('找不到此訂單')
+    if (order.paymentMethod === '綠界信用卡' && !order.paidAt && order.paymentStatus === '未付款') {
+      try {
+        const { confirmed } = await refreshPayment(id)
+        const latest = await getOrder(id)
+        if (latest?.id === Number(id)) order = latest
+        if (!confirmed && !order.paidAt && orderId() === id) {
+          notice.value = '尚未取得綠界的最終付款結果，請稍後再查詢。'
+        }
+      } catch {
+        if (orderId() === id) notice.value = '綠界暫時無法查詢，以下為上次的付款狀態。'
+      }
+    }
+    return withStatus(order)
+  }, [currentMember, orderId])
+  return { ...state, order: data, notice }
 }

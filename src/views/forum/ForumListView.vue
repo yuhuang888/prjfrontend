@@ -169,7 +169,7 @@ const selectCls = 'w-full appearance-none bg-brand-gray border border-gray-200 t
         </div>
         <AppPagination :page="filters.page" :total-pages="totalPages" @update:page="changePage" />
       </template>
-      <div v-else-if="loading" class="bg-white rounded-2xl border border-gray-100 shadow-sm py-24 text-center text-sm text-gray-400">載入中…</div>
+      <div v-else-if="loading" class="bg-white rounded-2xl border border-gray-100 shadow-sm py-24 text-center text-sm text-gray-400"><span class="mx-auto block h-5 w-5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only">載入中…</span></div>
       <div v-else class="bg-white rounded-2xl border border-gray-100 shadow-sm">
         <EmptyState :icon="MessageSquareDashed" :title="hasFilters ? '找不到符合條件的文章' : '目前還沒有文章'" :description="hasFilters ? '試試其他關鍵字，或清除篩選條件看看全部的討論。' : '成為第一個分享用車經驗的車主吧！'">
           <button v-if="hasFilters" type="button" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-gray-300 hover:bg-brand-gray text-sm font-semibold" @click="resetFilters"><RotateCcw class="w-4 h-4" />清除篩選</button>

@@ -159,7 +159,7 @@ function closeModal() {
             <span class="block text-xs text-gray-500 mt-0.5">{{ car.productionYear }} 年式 · {{ car.branch?.name ?? '分店未提供' }}</span>
           </button>
         </div>
-        <p v-else-if="carSearch.trim() && !searchingCars" class="mt-2 text-xs text-gray-500">找不到符合的上架車輛。</p>
+        <p class="form-hint">只會列出目前上架中的車輛</p>
       </div>
       <div>
         <label for="bk-date" class="form-label">希望的日期與時間 <span class="text-brand-accent">*</span></label>
@@ -178,7 +178,7 @@ function closeModal() {
       <AlertBox v-if="error">{{ error }}</AlertBox>
       <p v-if="success" role="status" class="p-3 rounded-xl bg-green-50 text-green-700 text-sm">{{ success }}</p>
       <button type="submit" :disabled="loadingCars || submitting || Boolean(success)" class="w-full py-4 rounded-xl bg-brand-accent hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors shadow-lg">
-        {{ submitting ? '送出中…' : success ? '已送出預約' : '送出預約' }}
+        {{ success ? '已送出預約' : '送出預約' }}
       </button>
     </form>
   </BaseModal>
