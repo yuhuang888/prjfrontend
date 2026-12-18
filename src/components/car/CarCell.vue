@@ -1,5 +1,4 @@
 <script setup>
-import { branchById } from '@/mock'
 import { primaryImage } from '@/utils/format'
 defineProps({ car: { type: Object, required: true }, sub: String })
 </script>
@@ -10,7 +9,7 @@ defineProps({ car: { type: Object, required: true }, sub: String })
     <span class="min-w-0">
       <span class="block text-[11px] font-bold tracking-[0.16em] text-gray-400 uppercase">{{ car.brand }}</span>
       <span class="block font-bold group-hover:text-brand-accent transition-colors truncate">{{ car.model }}</span>
-      <span class="block text-xs text-gray-500 mt-0.5">{{ sub ?? `${car.productionYear} 年式 · ${branchById(car.branchId).name}` }}</span>
+      <span class="block text-xs text-gray-500 mt-0.5">{{ sub ?? `${car.productionYear} 年式 · ${car.branch?.name ?? '未提供分店'}` }}</span>
     </span>
   </RouterLink>
 </template>

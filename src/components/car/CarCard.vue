@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Heart, MapPin, ChevronRight } from 'lucide-vue-next'
 import { FUEL_LABEL, TRANSMISSION_LABEL } from '@/constants'
-import { branchById } from '@/mock'
 import { formatDisplacement, formatMileageWan, formatPrice, primaryImage, carTitle } from '@/utils/format'
 
 const props = defineProps({
@@ -15,7 +14,7 @@ const props = defineProps({
 
 const emit = defineEmits(['toggle-favorite'])
 const router = useRouter()
-const branch = computed(() => props.car.branch ?? branchById(props.car.branchId) ?? { name: '未提供分店' })
+const branch = computed(() => props.car.branch ?? { name: '未提供分店' })
 const specs = computed(() => [
   props.car.displacement ? formatDisplacement(props.car.displacement) : '電動',
   TRANSMISSION_LABEL[props.car.transmission] ?? props.car.transmission ?? '未提供',

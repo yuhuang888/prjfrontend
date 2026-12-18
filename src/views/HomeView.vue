@@ -5,7 +5,6 @@ import { useFavorites } from '@/composables/useFavorites'
 import { ArrowLeft, ArrowRight, Award, CarFront, MessageSquare, Pause, Play } from 'lucide-vue-next'
 import CarCard from '@/components/car/CarCard.vue'
 import AlertBox from '@/components/common/AlertBox.vue'
-import { photo } from '@/mock'
 import { getCarCards, normalizeCar } from '@/api/cars'
 import { getPosts } from '@/api/posts'
 import { CATEGORY_LABEL } from '@/constants'
@@ -86,7 +85,7 @@ const stats = [
   <main>
     <!-- 主視覺 -->
     <section class="relative w-full min-h-[88vh] lg:min-h-[92vh] flex items-center pt-20 overflow-hidden bg-brand-black">
-      <img :src="heroCars.length ? primaryImage(heroCars[heroImageIndex]) : photo(2, 2000)" alt="" class="absolute inset-0 w-full h-full object-cover" />
+      <img v-if="heroCars.length" :src="primaryImage(heroCars[heroImageIndex])" alt="" class="absolute inset-0 w-full h-full object-cover" />
       <div class="absolute inset-0 bg-gradient-to-b md:bg-gradient-to-r from-brand-black/90 via-brand-black/60 to-brand-black/20"></div>
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16 md:py-24">
         <div class="max-w-2xl">
@@ -156,7 +155,7 @@ const stats = [
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
         <div class="lg:col-span-6 relative">
           <div class="relative rounded-2xl overflow-hidden shadow-2xl aspect-[4/3] bg-gray-100">
-            <img :src="photo(11)" alt="" class="w-full h-full object-cover" />
+            <img :src="'/car/id11_1.jpeg'" alt="" class="w-full h-full object-cover" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
             <div class="absolute bottom-6 left-6 right-6 flex items-center justify-between text-white">
               <div><p class="text-xs tracking-widest uppercase text-gray-300">OUR BRANCHES</p><p class="text-lg font-semibold">台北、台中、高雄三家分店</p></div>

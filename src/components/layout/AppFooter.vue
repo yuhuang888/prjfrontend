@@ -30,12 +30,13 @@ onMounted(async () => {
             <li><RouterLink to="/cars" class="hover:text-white transition-colors">車輛列表</RouterLink></li>
               <br>
             <li><RouterLink to="/forum" class="hover:text-white transition-colors">車主論壇</RouterLink></li>
+            <br>
             <li><RouterLink :to="{ path: $route.path, query: { ...$route.query, modal: 'booking-pick' }, hash: $route.hash }" class="hover:text-white transition-colors">預約賞車</RouterLink></li>
           </ul>
         </div>
         <div class="lg:col-span-9">
           <h3 class="text-white font-semibold text-lg">分店據點</h3>
-          <p class="text-sm text-gray-500 mt-1 mb-5">歡迎預約到店賞車，現場也能協助估價與試乘。</p>
+          <br>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <article v-for="(b, i) in branches" :key="b.id" class="rounded-2xl bg-white/[0.04] border border-white/10 overflow-hidden flex flex-col">
               <iframe v-if="b.googleMap" :src="b.googleMap" :title="`${b.name}地圖`" class="h-36 w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>

@@ -259,7 +259,6 @@ onBeforeUnmount(() => clearTimeout(keywordTimer))
         <div>
           <nav class="flex items-center gap-2 text-xs text-gray-400 mb-3"><RouterLink to="/" class="hover:text-white">首頁</RouterLink><ChevronRight class="w-3.5 h-3.5" /><span class="text-white font-medium">車輛列表</span></nav>
           <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">車輛列表</h1>
-          <p class="text-gray-400 text-sm sm:text-base mt-2">三家分店的上架車輛，點進去可以預約賞車、議價或線上付訂。</p>
         </div>
         <button type="button" @click="mobileFiltersOpen = !mobileFiltersOpen" class="lg:hidden inline-flex items-center justify-center gap-2 bg-white text-brand-black font-semibold text-sm px-5 py-3 rounded-xl shadow-sm">
           <SlidersHorizontal class="w-4 h-4 text-brand-accent" />條件篩選

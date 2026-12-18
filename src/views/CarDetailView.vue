@@ -5,7 +5,6 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import SectionCard from '@/components/common/SectionCard.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import CategoryPill from '@/components/forum/CategoryPill.vue'
-import { branchById } from '@/mock'
 import AlertBox from '@/components/common/AlertBox.vue'
 import { getCarDetail, normalizeCar } from '@/api/cars'
 import { getMyOffers } from '@/api/offers'
@@ -26,7 +25,7 @@ const loading = ref(true)
 const error = ref('')
 const activeImageIndex = ref(0)
 const imageViewerOpen = ref(false)
-const branch = computed(() => car.value?.branch ?? branchById(car.value?.branchId) ?? { name: '未提供分店', address: '', phone: '' })
+const branch = computed(() => car.value?.branch ?? { name: '未提供分店', address: '', phone: '' })
 const sellable = computed(() => car.value?.status === 'Available')
 const {
   favoriteIds,
@@ -183,7 +182,6 @@ const specs = computed(() => [
         <div class="lg:col-span-5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 text-xs text-gray-500 pb-3 mb-4 border-b border-gray-100">
-              <span class="font-mono font-semibold bg-brand-gray text-brand-black px-2.5 py-1 rounded-md">車輛編號 {{ carNo(car.id) }}</span>
               <span class="flex items-center gap-1"><Clock class="w-3.5 h-3.5 text-gray-400" />上架日期：{{ formatDate(car.createdAt) }}</span>
             </div>
             <div class="flex items-center gap-2 mb-1.5">
