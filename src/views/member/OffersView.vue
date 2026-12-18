@@ -21,9 +21,16 @@ async function loadOffers() {
   if (!Array.isArray(items)) throw new Error('議價 API 回傳格式不正確。')
 
   const uniqueCarIds = [...new Set(items.map((item) => Number(item.carId)).filter((id) => Number.isInteger(id) && id > 0))]
-  const cars = await Promise.all(uniqueCarIds.map(async (id) => [id, normalizeCar(await getCarDetail(id))]))
+  // 車輛詳情 API 只回傳上架中的車；已售出或下架的車查不到時，改成 null，不要讓整頁失敗
+  const cars = await Promise.all(uniqueCarIds.map(async (id) => {
+    try {
+      return [id, normalizeCar(await getCarDetail(id))]
+    } catch {
+      return [id, null]
+    }
+  }))
   const carsById = Object.fromEntries(cars.map(([id, car]) => [String(id), car]))
-  list.value = items.map((item) => ({ ...item, car: carsById[String(item.carId)] })).filter((item) => item.car)
+  list.value = items.map((item) => ({ ...item, car: carsById[String(item.carId)] ?? null }))
 }
 
 onMounted(async () => {
@@ -41,6 +48,13 @@ function statusClass(status) {
   if (['已接受', 'Accepted', 'Approved'].includes(status)) return 'bg-emerald-50 text-emerald-700 border-emerald-100'
   if (['已拒絕', 'Rejected'].includes(status)) return 'bg-red-50 text-red-700 border-red-100'
   return 'bg-amber-50 text-amber-700 border-amber-100'
+}
+
+function statusText(status) {
+  const names = { Pending: '審核中', Cancelled: '已取消', Accepted: '已接受', Rejected: '已拒絕' }
+  if (!status) return '審核中'
+  if (names[status]) return names[status]
+  return status
 }
 
 function isPending(status) {
@@ -86,16 +100,20 @@ async function confirmCancellation() {
     <p v-else-if="!list.length && !error" class="py-8 text-sm text-gray-500">目前沒有議價紀錄。</p>
     <div v-else class="divide-y divide-gray-100">
       <div v-for="o in list" :key="o.id" class="py-5 first:pt-0 last:pb-0 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        <div class="md:col-span-5"><CarCell :car="o.car" /></div>
+        <div class="md:col-span-5">
+          <CarCell v-if="o.car" :car="o.car" />
+          <p v-else class="text-sm text-gray-500">車輛 #{{ o.carId }}（已售出或下架）</p>
+        </div>
         <div class="md:col-span-5 grid grid-cols-3 gap-3 text-sm">
-          <div><p class="text-xs text-gray-400">售價</p><p class="font-semibold text-gray-500 line-through decoration-gray-300">{{ formatPriceWan(o.car.sellingPrice) }}</p></div>
+          <div><p class="text-xs text-gray-400">售價</p><p class="font-semibold text-gray-500 line-through decoration-gray-300">{{ o.car ? formatPriceWan(o.car.sellingPrice) : '—' }}</p></div>
           <div><p class="text-xs text-gray-400">我的出價</p><p class="font-bold">{{ formatPriceWan(o.offerPrice) }}</p></div>
-          <div><p class="text-xs text-gray-400">差額</p><p class="font-semibold text-brand-accent">{{ o.offerPrice <= o.car.sellingPrice ? '-' : '+' }}{{ formatPriceWan(Math.abs(o.car.sellingPrice - o.offerPrice)) }}</p></div>
+          <div><p class="text-xs text-gray-400">差額</p><p v-if="o.car" class="font-semibold text-brand-accent">{{ o.offerPrice <= o.car.sellingPrice ? '-' : '+' }}{{ formatPriceWan(Math.abs(o.car.sellingPrice - o.offerPrice)) }}</p>
+            <p v-else class="font-semibold text-gray-400">—</p></div>
           <p class="col-span-3 text-xs text-gray-400">送出於 {{ formatDateTime(o.createdAt) }}</p>
         </div>
         <div class="md:col-span-2 flex md:flex-col items-start md:items-end gap-3">
           <span :class="statusClass(o.status)" class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap">
-            {{ o.status || '待確認' }}
+            {{ statusText(o.status) }}
           </span>
           <button
             v-if="isPending(o.status)"

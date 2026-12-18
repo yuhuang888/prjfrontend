@@ -32,7 +32,23 @@ async function loadReservations() {
     if (reservation.car) cars[carId] = normalizeCar(reservation.car)
   }
   const missingCarIds = [...new Set(items.map((item) => Number(item.carId ?? item.car?.id)))].filter((id) => !cars[id])
-  const details = await Promise.all(missingCarIds.map(async (id) => [id, normalizeCar(await getCarDetail(id))]))
+  // 車輛詳情 API 只回傳上架中的車；付訂或售出後查不到，就改用預約資料裡的車名、年份、分店、圖片
+  const details = await Promise.all(missingCarIds.map(async (id) => {
+    try {
+      return [id, normalizeCar(await getCarDetail(id))]
+    } catch {
+      const item = items.find((reservation) => Number(reservation.carId) === id)
+      const fallback = {
+        id,
+        brand: '',
+        model: item?.carName ?? `車輛 #${id}`,
+        productionYear: item?.productionYear,
+        branch: { name: item?.branchName ?? '分店未提供' },
+        images: item?.imageUrl ? [{ imageUrl: item.imageUrl, isPrimary: true }] : [],
+      }
+      return [id, fallback]
+    }
+  }))
   carsById.value = Object.fromEntries([...Object.entries(cars), ...details.map(([id, car]) => [String(id), car])])
 }
 
