@@ -23,7 +23,6 @@ const loadingCars = ref(false)
 const searchingCars = ref(false)
 const submitting = ref(false)
 const error = ref('')
-const success = ref('')
 let searchTimer
 let searchRequestId = 0
 const minDate = (() => {
@@ -41,7 +40,6 @@ watch(() => [props.open, props.carId], async ([open, carId]) => {
   availableCars.value = []
   reservationDate.value = ''
   error.value = ''
-  success.value = ''
   loadingCars.value = true
   try {
     if (carId) {
@@ -106,7 +104,6 @@ function onCarSearchInput(event) {
 
 async function submitReservation() {
   error.value = ''
-  success.value = ''
 
   if (!getAccessToken()) {
     error.value = '請先登入會員，再送出預約。'
@@ -125,9 +122,16 @@ async function submitReservation() {
   try {
     const date = reservationDate.value.length === 16 ? `${reservationDate.value}:00` : reservationDate.value
     await createReservation({ carId: Number(selectedCarId.value), reservationDate: date })
-    success.value = '預約已送出，可至會員中心查看紀錄。'
   } catch (cause) {
     error.value = cause.message || '送出預約失敗，請稍後再試。'
+    submitting.value = false
+    return
+  }
+
+  try {
+    await router.replace({ name: 'member-reservations' })
+  } catch (cause) {
+    error.value = `預約已送出，但無法開啟預約紀錄：${cause.message || '請從會員中心查看。'}`
   } finally {
     submitting.value = false
   }
@@ -176,9 +180,8 @@ function closeModal() {
         <button type="button" class="ml-1 font-semibold text-brand-accent underline" @click="openLogin">立即登入</button>
       </div>
       <AlertBox v-if="error">{{ error }}</AlertBox>
-      <p v-if="success" role="status" class="p-3 rounded-xl bg-green-50 text-green-700 text-sm">{{ success }}</p>
-      <button type="submit" :disabled="loadingCars || submitting || Boolean(success)" class="w-full py-4 rounded-xl bg-brand-accent hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors shadow-lg">
-        {{ success ? '已送出預約' : '送出預約' }}
+      <button type="submit" :disabled="loadingCars || submitting" class="w-full py-4 rounded-xl bg-brand-accent hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors shadow-lg">
+        {{ submitting ? '送出中…' : '送出預約' }}
       </button>
     </form>
   </BaseModal>

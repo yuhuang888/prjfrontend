@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { Plus } from 'lucide-vue-next'
 import SectionCard from '@/components/common/SectionCard.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
@@ -16,6 +17,7 @@ const error = ref('')
 const successMessage = ref('')
 const reservationToCancel = ref(null)
 const cancelling = ref(false)
+const route = useRoute()
 
 async function loadReservations() {
   const result = await getMyReservations()
@@ -34,7 +36,9 @@ async function loadReservations() {
   carsById.value = Object.fromEntries([...Object.entries(cars), ...details.map(([id, car]) => [String(id), car])])
 }
 
-onMounted(async () => {
+async function refreshReservations() {
+  loading.value = true
+  error.value = ''
   try {
     await loadReservations()
   } catch (cause) {
@@ -42,6 +46,11 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
+}
+
+onMounted(refreshReservations)
+watch(() => route.query.modal, (modal, previousModal) => {
+  if (previousModal === 'booking-pick' && modal !== 'booking-pick') refreshReservations()
 })
 
 function isCancelled(reservation) {
